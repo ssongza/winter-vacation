@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>겨울방학 대모험</title>
+<meta name="claude:search" content="겨울방학 체크리스트와 하루 계획표를 게임처럼 즐기는 웹앱. 할 일을 체크하면 경험치와 코인을 얻어 레벨업하고, 상점에서 꾸미기 아이템을 사고, 레트로 픽셀, 힙합 스트릿, 네온 사이버펑크 스킨을 해금한다. 학원 시간표, 방학 목표와 버킷리스트, PIN으로 여는 부모 모드와 주간 리포트가 있다. 모험 RPG 스타일의 습관 트래커.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bungee&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@700;900&family=Press+Start+2P&display=swap">
+<style>
+/* Layout idea: 한 화면 앱. 위에 프로필·XP, 가운데 스크롤 영역, 아래 탭바. 스킨은 [data-skin] 토큰으로 교체. */
+:root {
+  /* 기본값 = 네온 사이버펑크 */
+  --bg: #0a0620;
+  --bg2: #130b3a;
+  --bg-ink: #eef3ff;
+  --panel: #171044;
+  --panel2: #21186a;
+  --ink: #eef3ff;
+  --muted: #a3acdf;
+  --accent: #00e5ff;
+  --accent2: #ff2ed1;
+  --good: #5dff9d;
+  --warn: #ffd166;
+  --line: #4333b0;
+  --on-accent: #06051a;
+  --radius: 16px;
+  --bw: 1px;
+  --shadow: 0 0 18px rgba(0, 229, 255, .22);
+  --glow: 0 0 10px rgba(0, 229, 255, .7);
+  --f-disp: 'Black Han Sans', 'Noto Sans KR', sans-serif;
+  --f-num: 'Orbitron', 'Noto Sans KR', sans-serif;
+  --f-body: 'Noto Sans KR', system-ui, sans-serif;
+  --c-life: #ffd23f;
+  --c-study: #5cb8ff;
+  --c-sport: #4be08f;
+  --c-hobby: #ff7ad9;
+  --pattern: radial-gradient(circle at 20% 0%, rgba(255, 46, 209, .22), transparent 45%), radial-gradient(circle at 90% 30%, rgba(0, 229, 255, .18), transparent 40%);
+  color-scheme: dark;
+}
+:root[data-skin="pixel"] {
+  --bg: #2a2f6b;
+  --bg2: #20244f;
+  --bg-ink: #ffffff;
+  --panel: #fff6e0;
+  --panel2: #ffe7b0;
+  --ink: #1b1b2f;
+  --muted: #5d5a78;
+  --accent: #ff3b6b;
+  --accent2: #2d9cff;
+  --good: #1fbf55;
+  --warn: #ffb000;
+  --line: #1b1b2f;
+  --on-accent: #ffffff;
+  --radius: 0px;
+  --bw: 3px;
+  --shadow: 4px 4px 0 #11112a;
+  --glow: none;
+  --f-disp: 'Do Hyeon', 'Noto Sans KR', sans-serif;
+  --f-num: 'Press Start 2P', 'Do Hyeon', monospace;
+  --pattern: linear-gradient(rgba(255, 255, 255, .05) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 255, 255, .05) 2px, transparent 2px);
+  color-scheme: light;
+}
+:root[data-skin="hiphop"] {
+  --bg: #ffe23a;
+  --bg2: #ffd400;
+  --bg-ink: #0d0d0d;
+  --panel: #ffffff;
+  --panel2: #f3efe0;
+  --ink: #0d0d0d;
+  --muted: #4d4d4d;
+  --accent: #ff3d00;
+  --accent2: #6d28d9;
+  --good: #12a150;
+  --warn: #f59e0b;
+  --line: #0d0d0d;
+  --on-accent: #ffffff;
+  --radius: 10px;
+  --bw: 3px;
+  --shadow: 5px 5px 0 #0d0d0d;
+  --glow: none;
+  --f-disp: 'Black Han Sans', 'Noto Sans KR', sans-serif;
+  --f-num: 'Bungee', 'Black Han Sans', sans-serif;
+  --pattern: radial-gradient(rgba(0, 0, 0, .14) 1.4px, transparent 1.6px);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  background-image: var(--pattern);
+  background-size: auto;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+:root[data-skin="pixel"] body { background-size: 28px 28px; image-rendering: pixelated; }
+:root[data-skin="hiphop"] body { background-size: 12px 12px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+input, textarea, select { font: inherit; color: var(--ink); }
+h1, h2, h3, p { margin: 0; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+:root[data-skin="pixel"] .num { font-size: .72em; letter-spacing: -.02em; }
+:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+
+#app { height: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; position: relative; }
+.main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 14px; overscroll-behavior: contain; }
+
+/* 공통 컴포넌트 */
+.card {
+  background: var(--panel);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  min-width: 0;
+}
+:root[data-skin="neon"] .card { background: linear-gradient(160deg, var(--panel), #120b38); }
+.card-flat { box-shadow: none; }
+.sec-title { font-family: var(--f-disp); font-size: 1.15rem; color: var(--bg-ink); display: flex; align-items: center; gap: 8px; letter-spacing: .01em; }
+:root[data-skin="neon"] .sec-title { text-shadow: var(--glow); }
+.sec-title small { font-family: var(--f-body); font-size: .8rem; font-weight: 500; opacity: .8; }
+.row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.grow { flex: 1; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.center { text-align: center; }
+.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 8px 18px;
+  background: var(--accent); color: var(--on-accent);
+  border: var(--bw) solid var(--line); border-radius: var(--radius);
+  font-family: var(--f-disp); font-size: 1.02rem; letter-spacing: .01em;
+  box-shadow: var(--shadow);
+  transition: transform .08s;
+}
+:root[data-skin="neon"] .btn { border-color: var(--accent); box-shadow: var(--glow); }
+.btn:active { transform: translateY(2px); }
+.btn.alt { background: var(--panel2); color: var(--ink); }
+.btn.pink { background: var(--accent2); color: var(--on-accent); }
+:root[data-skin="neon"] .btn.pink { border-color: var(--accent2); box-shadow: 0 0 10px rgba(255, 46, 209, .6); }
+.btn.sm { min-height: 38px; padding: 4px 12px; font-size: .9rem; }
+.btn.block { width: 100%; }
+.btn[disabled], .btn.off { opacity: .45; box-shadow: none; filter: grayscale(.6); }
+.btn.danger { background: #e11d48; color: #fff; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius); padding: 0; color: var(--ink); }
+.icon-btn.sm { width: 36px; height: 36px; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px;
+  padding: 2px 12px; border: var(--bw) solid var(--line); border-radius: 999px;
+  background: var(--panel2); color: var(--ink); font-weight: 700; font-size: .9rem;
+}
+:root[data-skin="pixel"] .chip { border-radius: 0; }
+.chip.on { background: var(--accent); color: var(--on-accent); }
+.tag { display: inline-block; font-size: .72rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--accent2); color: var(--on-accent); vertical-align: middle; }
+:root[data-skin="pixel"] .tag { border-radius: 0; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: var(--bw) solid var(--line); border-radius: 999px; background: var(--panel); font-weight: 800; box-shadow: var(--shadow); }
+:root[data-skin="pixel"] .pill { border-radius: 0; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.seg button { min-height: 42px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel); font-family: var(--f-disp); font-size: .98rem; }
+.seg button.on { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow); }
+:root[data-skin="neon"] .seg button { border-color: var(--line); }
+:root[data-skin="neon"] .seg button.on { border-color: var(--accent); box-shadow: var(--glow); }
+
+.bar { height: 14px; background: rgba(0, 0, 0, .28); border: var(--bw) solid var(--line); border-radius: 999px; overflow: hidden; }
+:root[data-skin="pixel"] .bar { border-radius: 0; background: #11112a; }
+:root[data-skin="hiphop"] .bar { background: #fff; }
+:root[data-skin="neon"] .bar { border-width: 1px; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+:root[data-skin="pixel"] .bar > i { background: repeating-linear-gradient(90deg, var(--accent) 0 8px, #ff7a9a 8px 10px); }
+:root[data-skin="hiphop"] .bar > i { background: var(--accent); }
+.bar.thin { height: 10px; }
+
+/* 머리말 */
+.top { padding: max(10px, env(safe-area-inset-top)) 16px 10px; display: flex; flex-direction: column; gap: 8px; }
+.me-row { display: flex; align-items: center; gap: 10px; }
+.av { position: relative; width: 52px; height: 52px; display: grid; place-items: center; font-size: 30px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); flex: none; }
+.av.big { width: 84px; height: 84px; font-size: 52px; }
+.av .acc { position: absolute; top: -.42em; right: -.2em; font-size: .6em; transform: rotate(12deg); }
+.av.f-gold { border-color: #f5b301; box-shadow: 0 0 0 3px #ffe08a, var(--shadow); }
+.me-name { font-family: var(--f-disp); font-size: 1.15rem; line-height: 1.15; color: var(--bg-ink); }
+.me-title { font-size: .8rem; color: var(--bg-ink); opacity: .85; }
+.lvl { font-family: var(--f-num); background: var(--accent2); color: var(--on-accent); padding: 2px 8px; border-radius: 6px; font-size: .82rem; border: var(--bw) solid var(--line); }
+:root[data-skin="pixel"] .lvl { font-size: .6rem; padding: 4px 6px; }
+.xpwrap { display: flex; align-items: center; gap: 8px; color: var(--bg-ink); font-size: .78rem; font-weight: 700; }
+.xpwrap .bar { flex: 1; }
+
+/* 탭바 */
+.nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); background: var(--panel); border-top: var(--bw) solid var(--line); }
+.nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 54px; background: none; border: 0; color: var(--muted); font-weight: 800; font-size: .74rem; border-radius: var(--radius); }
+.nav button.on { color: var(--accent); background: var(--panel2); }
+:root[data-skin="hiphop"] .nav button.on { color: var(--on-accent); background: var(--accent); }
+:root[data-skin="pixel"] .nav button.on { color: var(--on-accent); background: var(--accent); }
+:root[data-skin="neon"] .nav button.on { text-shadow: var(--glow); }
+
+/* 오늘 */
+.date-nav { display: flex; align-items: center; gap: 8px; color: var(--bg-ink); }
+.date-nav .d { flex: 1; text-align: center; font-family: var(--f-disp); font-size: 1.3rem; }
+.date-nav .d small { display: block; font-family: var(--f-body); font-size: .78rem; font-weight: 700; opacity: .85; }
+.hero { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
+.ring { position: relative; width: 96px; height: 96px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .bg { stroke: rgba(128, 128, 160, .3); fill: none; stroke-width: 11; }
+.ring .fg { stroke: var(--accent); fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dasharray .6s cubic-bezier(.2, .8, .2, 1); }
+:root[data-skin="pixel"] .ring .fg { stroke-linecap: butt; }
+:root[data-skin="neon"] .ring .fg { filter: drop-shadow(0 0 5px var(--accent)); }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-num); font-size: 1.05rem; }
+:root[data-skin="pixel"] .ring b { font-size: .85rem; }
+.hero h2 { font-family: var(--f-disp); font-size: 1.12rem; line-height: 1.3; }
+.hero .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.banner { background: var(--accent2); color: var(--on-accent); border: var(--bw) solid var(--line); border-radius: var(--radius); padding: 10px 14px; font-weight: 700; box-shadow: var(--shadow); }
+.banner.good { background: var(--good); color: #06220f; }
+.banner.msg { background: var(--warn); color: #231a00; }
+.tasks { display: grid; gap: 8px; }
+@media (min-width: 700px) { .tasks { grid-template-columns: 1fr 1fr; } }
+.task {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; text-align: left;
+  padding: 8px 12px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius);
+  border-left: 8px solid var(--cc, var(--accent)); box-shadow: var(--shadow); transition: transform .08s, background .2s;
+}
+:root[data-skin="neon"] .task { background: #150e3d; }
+.task:active { transform: scale(.985); }
+.task .box { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: var(--bw) solid var(--line); border-radius: 50%; background: var(--panel2); color: transparent; transition: background .15s, transform .25s; }
+:root[data-skin="pixel"] .task .box { border-radius: 0; }
+:root[data-skin="neon"] .task .box { border-color: var(--cc); }
+.task .t-name { display: block; font-weight: 800; font-size: 1.02rem; word-break: keep-all; }
+.task .t-meta { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.task.is-done { background: var(--panel2); }
+:root[data-skin="neon"] .task.is-done { background: #0f0a2c; }
+.task.is-done .box { background: var(--good); color: #06220f; transform: scale(1.08) rotate(-6deg); }
+.task.is-done .t-name { text-decoration: line-through; opacity: .6; }
+.task.locked { opacity: .65; }
+.cat-life { --cc: var(--c-life); } .cat-study { --cc: var(--c-study); } .cat-sport { --cc: var(--c-sport); } .cat-hobby { --cc: var(--c-hobby); }
+.cat-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--cc, var(--accent)); border: 2px solid var(--line); }
+:root[data-skin="pixel"] .cat-dot { border-radius: 0; }
+.time { font-family: var(--f-num); font-size: .8rem; color: var(--muted); }
+
+/* 계획표 */
+.week { display: grid; grid-template-columns: 36px repeat(7, 1fr) 36px; gap: 4px; align-items: stretch; }
+.week .d { min-height: 56px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; padding: 0; line-height: 1.2; }
+.week .d small { font-size: .7rem; color: var(--muted); }
+.week .d.on { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow); }
+.week .d.on small { color: var(--on-accent); }
+.week .d.out { opacity: .35; }
+.week .d.sun b { color: #ff5a6e; } .week .d.sat b { color: var(--accent2); }
+.week .d.on b { color: var(--on-accent) !important; }
+.tl { position: relative; margin-left: 46px; }
+.tl .hr { position: absolute; left: -46px; right: 0; border-top: 1px dashed rgba(128, 128, 160, .45); font-size: .72rem; color: var(--muted); font-family: var(--f-num); }
+.tl .hr span { position: absolute; left: 0; top: -9px; width: 40px; background: var(--panel); text-align: right; padding-right: 4px; }
+:root[data-skin="pixel"] .tl .hr span { font-size: .5rem; top: -7px; }
+.tl .blk {
+  position: absolute; padding: 3px 8px; overflow: hidden; text-align: left; font-weight: 800; font-size: .85rem; line-height: 1.2;
+  background: var(--cc, var(--accent)); color: #12122a; border: var(--bw) solid var(--line); border-radius: calc(var(--radius) * .6); margin-right: 3px; word-break: keep-all;
+}
+.tl .blk small { display: block; font-weight: 600; opacity: .85; font-size: .72rem; }
+.tl .blk.short { padding: 2px 8px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tl .blk.short small { display: inline; }
+.tl .blk.ac { background-image: repeating-linear-gradient(135deg, rgba(0, 0, 0, .12) 0 6px, transparent 6px 12px); border-style: dashed; }
+.tl .blk.done { opacity: .55; }
+.tl .blk.done::after { content: '✔'; position: absolute; right: 6px; top: 3px; font-size: .9rem; }
+.tl .now { position: absolute; left: -46px; right: 0; height: 0; border-top: 2px solid var(--accent2); z-index: 3; }
+.tl .now::before { content: ''; position: absolute; left: 36px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); }
+.mt-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed rgba(128, 128, 160, .4); }
+.mt-row:last-child { border-bottom: 0; }
+.sw { position: relative; width: 52px; height: 30px; border: var(--bw) solid var(--line); border-radius: 999px; background: var(--panel2); flex: none; padding: 0; }
+.sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: left .15s; }
+:root[data-skin="pixel"] .sw, :root[data-skin="pixel"] .sw::after { border-radius: 0; }
+.sw.on { background: var(--accent); }
+.sw.on::after { left: 24px; background: var(--on-accent); }
+
+/* 목표 */
+.goal { display: flex; flex-direction: column; gap: 8px; }
+.goal.done { opacity: .75; }
+.goal .t { font-weight: 800; font-size: 1.05rem; }
+.cnt { display: flex; align-items: center; gap: 8px; }
+.cnt .n { min-width: 70px; text-align: center; font-family: var(--f-num); font-weight: 700; }
+.idea-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* 상점 · 내 정보 */
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.item { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; padding: 12px 8px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.item .e { font-size: 38px; line-height: 1; }
+.item .n { font-weight: 800; font-size: .92rem; word-break: keep-all; }
+.price { display: inline-flex; align-items: center; gap: 4px; font-family: var(--f-num); font-weight: 700; }
+.coin-ico { color: #ffb800; }
+.skin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.skin { padding: 10px 4px; text-align: center; background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius); font-weight: 800; font-size: .85rem; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.skin .sw-prev { width: 100%; height: 34px; border: 2px solid var(--line); border-radius: calc(var(--radius) * .5); }
+.skin.on { background: var(--accent); color: var(--on-accent); }
+.skin.lock { opacity: .55; }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.bd { text-align: center; padding: 8px 4px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel2); font-size: .74rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.bd .e { font-size: 30px; line-height: 1.1; }
+.bd.lock { opacity: .4; filter: grayscale(1); }
+.heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.heat .h { aspect-ratio: 1; display: grid; place-items: center; font-size: .66rem; font-weight: 800; border: 2px solid var(--line); border-radius: 6px; background: var(--panel2); color: var(--muted); }
+:root[data-skin="pixel"] .heat .h { border-radius: 0; }
+.heat .h.l1 { background: color-mix(in srgb, var(--accent) 30%, var(--panel2)); color: var(--ink); }
+.heat .h.l2 { background: color-mix(in srgb, var(--accent) 60%, var(--panel2)); color: var(--ink); }
+.heat .h.l3 { background: var(--accent); color: var(--on-accent); }
+.heat .h.none { border-style: dashed; opacity: .5; }
+.heat .h.today { outline: 3px solid var(--accent2); outline-offset: 1px; }
+.heat .wd { text-align: center; font-size: .7rem; font-weight: 800; color: var(--muted); }
+.stat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat3 > div { text-align: center; padding: 10px 4px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel2); }
+.stat3 b { display: block; font-family: var(--f-num); font-size: 1.3rem; }
+:root[data-skin="pixel"] .stat3 b { font-size: .9rem; line-height: 1.6; }
+.stat3 span { font-size: .75rem; font-weight: 700; color: var(--muted); }
+
+/* 부모 모드 */
+.parent-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.p-head { display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 16px 8px; color: var(--bg-ink); }
+.p-head h1 { font-family: var(--f-disp); font-size: 1.3rem; flex: 1; }
+.wk-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 170px; }
+.wk-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-size: .75rem; font-weight: 800; }
+.wk-col .stick { width: 100%; max-width: 40px; background: var(--accent); border: var(--bw) solid var(--line); border-radius: calc(var(--radius) * .5) calc(var(--radius) * .5) 0 0; min-height: 4px; }
+.wk-col .stick.none { background: transparent; border-style: dashed; opacity: .5; }
+.wk-col .stick.full { background: var(--good); }
+.cat-line { display: grid; grid-template-columns: 92px 1fr 64px; gap: 8px; align-items: center; font-weight: 700; font-size: .88rem; }
+.cat-line .bar > i { background: var(--cc); }
+.claim { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed rgba(128, 128, 160, .4); }
+textarea.code { width: 100%; min-height: 90px; background: var(--panel2); border: var(--bw) solid var(--line); border-radius: var(--radius); padding: 8px; font-size: .75rem; word-break: break-all; }
+
+/* 입력창 · 모달 */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 800; font-size: .9rem; }
+.in { width: 100%; min-height: 46px; padding: 8px 12px; background: #fff; color: #111; border: var(--bw) solid var(--line); border-radius: var(--radius); }
+.in:focus { outline: 3px solid var(--accent2); }
+#modal { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-end; justify-content: center; background: rgba(5, 3, 20, .66); padding: 0; }
+#modal.open { display: flex; }
+.sheet { width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; background: var(--panel); color: var(--ink); border: var(--bw) solid var(--line); border-radius: var(--radius) var(--radius) 0 0; padding: 18px 16px max(18px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; animation: up .22s ease-out; }
+@media (min-width: 700px) { #modal { align-items: center; } .sheet { border-radius: var(--radius); max-height: 88%; } }
+.sheet h3 { font-family: var(--f-disp); font-size: 1.3rem; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keypad button { min-height: 56px; font-family: var(--f-num); font-size: 1.3rem; background: var(--panel2); border: var(--bw) solid var(--line); border-radius: var(--radius); }
+.dots { display: flex; justify-content: center; gap: 14px; margin: 4px 0 8px; }
+.dots i { width: 18px; height: 18px; border: var(--bw) solid var(--line); border-radius: 50%; background: transparent; }
+.dots i.on { background: var(--accent); }
+.dots.shake { animation: shake .35s; }
+.av-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.av-pick button { aspect-ratio: 1; font-size: 34px; background: var(--panel2); border: var(--bw) solid var(--line); border-radius: var(--radius); padding: 0; }
+.av-pick button.on { background: var(--accent); box-shadow: var(--shadow); transform: scale(1.06); }
+.lvup { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.lvup .big { font-family: var(--f-num); font-size: 3.4rem; color: var(--accent); line-height: 1; }
+:root[data-skin="neon"] .lvup .big { text-shadow: var(--glow); }
+:root[data-skin="pixel"] .lvup .big { font-size: 2.2rem; }
+
+/* 첫 화면 */
+.onb { flex: 1; overflow-y: auto; padding: max(24px, env(safe-area-inset-top)) 18px 28px; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+.onb h1 { font-family: var(--f-disp); font-size: 2.1rem; line-height: 1.1; color: var(--bg-ink); }
+:root[data-skin="neon"] .onb h1 { text-shadow: var(--glow); }
+.onb .sub { color: var(--bg-ink); opacity: .9; font-weight: 700; }
+.countdown { font-family: var(--f-num); font-size: 1.05rem; color: var(--bg-ink); }
+
+/* 효과 */
+.float { position: fixed; z-index: 80; pointer-events: none; font-family: var(--f-disp); font-size: 1.5rem; color: var(--accent); -webkit-text-stroke: 1px var(--line); text-shadow: 0 2px 0 var(--line); animation: floatup .9s ease-out forwards; }
+.toasts { position: fixed; z-index: 90; left: 0; right: 0; top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.toast { background: var(--panel); color: var(--ink); border: var(--bw) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 16px; font-weight: 800; max-width: 90%; animation: pop .25s ease-out; }
+canvas.confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 85; }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes floatup { from { transform: translateY(0) scale(.8); opacity: 1; } to { transform: translateY(-70px) scale(1.15); opacity: 0; } }
+@keyframes shake { 20% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 80% { transform: translateX(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001s !important; transition-duration: .001s !important; }
+}
+
+</style>
+<style>
+/* 보상 게임 화면. 색과 글꼴은 style.css의 스킨 토큰을 그대로 사용 */
+.gm { position: fixed; inset: 0; z-index: 40; background: var(--bg); background-image: var(--pattern); display: flex; flex-direction: column; }
+:root[data-skin="pixel"] .gm { background-size: 28px 28px; }
+:root[data-skin="hiphop"] .gm { background-size: 12px 12px; }
+.gm-in { width: 100%; max-width: 760px; margin: 0 auto; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gm-head { display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 16px 8px; color: var(--bg-ink); }
+.gm-head h1 { flex: 1; font-family: var(--f-disp); font-size: 1.3rem; }
+.gm-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.gm-card { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 14px 10px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-height: 120px; }
+.gm-card .e { font-size: 40px; line-height: 1.1; }
+.gm-card b { font-family: var(--f-disp); font-size: 1.05rem; }
+.gm-card .small { color: var(--muted); word-break: keep-all; }
+.gm-card.off { opacity: .55; }
+.gm-card:active { transform: translateY(2px); }
+.gm-stage { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.gm-info { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--bg-ink); font-weight: 800; }
+.gm-cv { display: block; width: 100%; max-width: 420px; margin: 0 auto; background: #0b0d22; border: var(--bw) solid var(--line); border-radius: var(--radius); touch-action: none; box-shadow: var(--shadow); }
+.gm-hint { text-align: center; color: var(--bg-ink); font-size: .85rem; font-weight: 700; }
+.gm-res { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.gm-res .big { font-family: var(--f-disp); font-size: 1.6rem; }
+.gm-res .em { font-size: 72px; line-height: 1.1; }
+
+/* 이상형 월드컵 */
+.wc-vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+.wc-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 230px; padding: 12px 6px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .12s; }
+.wc-pick:active { transform: scale(.96); }
+.wc-pick .e { font-size: 76px; line-height: 1.05; }
+.wc-pick b { font-family: var(--f-disp); font-size: 1.15rem; word-break: keep-all; text-align: center; }
+.wc-v { font-family: var(--f-num); color: var(--accent2); font-size: 1.2rem; -webkit-text-stroke: 1px var(--line); }
+:root[data-skin="pixel"] .wc-v { font-size: .8rem; }
+.wc-bar { height: 10px; }
+
+/* 짝 맞추기 */
+.mem-grid { display: grid; gap: 8px; max-width: 420px; width: 100%; margin: 0 auto; }
+.mem { aspect-ratio: 1; display: grid; place-items: center; font-size: 34px; background: var(--accent); border: var(--bw) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: transparent; padding: 0; transition: transform .2s; }
+.mem::before { content: '?'; position: absolute; font-family: var(--f-disp); font-size: 1.4rem; color: var(--on-accent); }
+.mem { position: relative; }
+.mem.up { background: var(--panel); color: inherit; transform: rotateY(0); }
+.mem.up::before { content: ''; }
+.mem.ok { background: var(--good); opacity: .85; }
+.mem.ok::before { content: ''; }
+
+/* 슬라이드 · 플로우 */
+.sl-grid { display: grid; gap: 6px; max-width: 380px; width: 100%; margin: 0 auto; }
+.sl { aspect-ratio: 1; font-family: var(--f-num); font-size: 1.5rem; background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0; }
+.sl.ok { background: var(--accent); color: var(--on-accent); }
+.sl.blank { visibility: hidden; }
+.fl-grid { display: grid; gap: 3px; max-width: 380px; width: 100%; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--line); padding: 3px; border-radius: var(--radius); }
+.fl { aspect-ratio: 1; background: #0b0d22; position: relative; display: grid; place-items: center; }
+.fl.on { background: color-mix(in srgb, var(--fc) 45%, #0b0d22); }
+.fl i { width: 62%; height: 62%; border-radius: 50%; background: var(--fc); box-shadow: 0 0 0 3px #0b0d22; display: block; }
+:root[data-skin="pixel"] .fl i { border-radius: 0; }
+
+/* 두더지 · 방향키 */
+.mole-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; width: 100%; margin: 0 auto; }
+.hole { aspect-ratio: 1; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 85%, #1a0f08 0 38%, #5b3a22 40% 62%, transparent 64%), var(--panel2); border: var(--bw) solid var(--line); border-radius: var(--radius); padding: 0; touch-action: manipulation; }
+.hole span { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font-size: 52px; line-height: 1; transform: translateY(110%); transition: transform .12s; }
+.hole.up span { transform: translateY(0); }
+.hole.hit span { transform: translateY(40%) scale(.8); filter: grayscale(.6); }
+.dpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 6px; justify-content: center; }
+.dpad button { background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); font-size: 1.4rem; padding: 0; }
+.dpad .u { grid-column: 2; } .dpad .l { grid-row: 2; grid-column: 1; } .dpad .d { grid-row: 2; grid-column: 2; } .dpad .r { grid-row: 2; grid-column: 3; }
+@media (max-width: 420px) { .wc-pick { min-height: 200px; } .wc-pick .e { font-size: 60px; } }
+
+</style>
+<style>
+/* 독서 노트: games.css의 .gm 틀을 함께 사용 */
+.rd-item { display: flex; flex-direction: column; gap: 2px; text-align: left; width: 100%; }
+.rd-item b { font-size: 1.05rem; }
+.rd-box { white-space: pre-wrap; word-break: keep-all; line-height: 2.1; font-size: 1.05rem; padding: 12px; background: var(--panel2); color: var(--ink); border: var(--bw) solid var(--line); border-radius: var(--radius); user-select: none; -webkit-user-select: none; max-height: 52vh; overflow-y: auto; }
+.rd-box.tool-draw, .rd-box.tool-erase { touch-action: none; cursor: crosshair; }
+.rd-box.tool-scroll { touch-action: pan-y; }
+.rd-w { padding: 2px 1px; border-radius: 4px; }
+.rd-w.m { background: rgba(255, 214, 0, .5); color: #1b1b2f; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--accent2); }
+.rd-quote { padding: 8px 12px; background: var(--panel2); border: var(--bw) solid var(--line); border-radius: var(--radius); font-weight: 700; word-break: keep-all; }
+.rd-confirm { position: absolute; inset: 0; z-index: 5; background: rgba(5, 3, 20, .66); display: grid; place-items: center; padding: 20px; }
+.rd-confirm .card { max-width: 380px; width: 100%; }
+label.btn { cursor: pointer; }
+.rd-help { background: var(--panel2); border: var(--bw) solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
+.rd-help summary { cursor: pointer; font-weight: 800; min-height: 32px; display: flex; align-items: center; }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" aria-live="polite"></div>
+<script>
+/* 4학년용 설정: 할 일, 학원 일정, 말투, 스킨 해금 레벨 */
+window.GAME_CONFIG = {
+  id: 'g4',
+  gradeLabel: '4학년',
+  appName: '겨울방학 대모험',
+  questWord: '퀘스트',
+  defaultSkin: 'pixel',
+  skinLevels: { pixel: 1, hiphop: 3, neon: 6 },
+  vac: { start: '2027-01-01', end: '2027-02-26' },
+  avatars: ['🦊', '🐯', '🐼', '🐲', '🦄', '🐙', '🤖', '👾'],
+  levelTitles: ['방학 새싹', '용감한 모험가', '퀘스트 사냥꾼', '별빛 탐험가', '전설의 용사', '방학 대마왕'],
+  tone: {
+    greet: [
+      '{n}, 오늘도 모험을 떠나볼까?',
+      '{n}, 오늘 퀘스트가 기다리고 있어!',
+      '안녕 {n}! 하나씩 깨 보자!',
+      '{n}, 오늘은 어떤 보물을 찾을까?'
+    ],
+    allClear: '오늘 퀘스트 올 클리어! 최고야!',
+    almost: '거의 다 왔어! 조금만 더!',
+    start: '첫 퀘스트부터 도전해 봐!',
+    levelUp: '레벨 업! 대단해!',
+    preVac: '방학 모험이 곧 시작돼요!',
+    locked: '방학이 시작되면 체크할 수 있어요.',
+    welcome: '용사의 이름과 캐릭터를 골라 주세요!'
+  },
+  tasks: [
+    { id: 'wake',   name: '8시 전에 일어나기',        cat: 'life',  xp: 10 },
+    { id: 'room',   name: '내 방 정리하기',           cat: 'life',  xp: 10 },
+    { id: 'help',   name: '집안일 하나 돕기',         cat: 'life',  xp: 10, days: [0, 6] },
+    { id: 'sleep',  name: '10시 전에 잠자리에 들기',  cat: 'life',  xp: 10 },
+    { id: 'bed',    name: '이불 정리하고 세수하기',   cat: 'life',  xp: 5,  on: false },
+    { id: 'read',   name: '책 읽기 20분',             cat: 'study', xp: 15 },
+    { id: 'math',   name: '수학 문제집 풀기',         cat: 'study', xp: 15, days: [1, 2, 3, 4, 5, 6] },
+    { id: 'eng',    name: '영어 단어·영어책 10분',    cat: 'study', xp: 10 },
+    { id: 'diary',  name: '일기 쓰기',                cat: 'study', xp: 10 },
+    { id: 'hwk',    name: '방학 과제 하기',           cat: 'study', xp: 15, days: [1, 2, 3, 4, 5], on: false },
+    { id: 'kumon',  name: '구몬 학습지 풀기',         cat: 'study', xp: 10, days: [1, 2, 3, 4, 5], on: false },
+    { id: 'rope',   name: '줄넘기 200개',             cat: 'sport', xp: 10 },
+    { id: 'walk',   name: '밖에서 30분 놀기·산책',    cat: 'sport', xp: 10 },
+    { id: 'stretch',name: '스트레칭 5분',             cat: 'sport', xp: 5,  on: false },
+    { id: 'water',  name: '물 6컵 마시기',            cat: 'sport', xp: 5,  on: false },
+    { id: 'draw',   name: '그림 그리기·만들기',       cat: 'hobby', xp: 10 },
+    { id: 'fam',    name: '가족과 함께 놀기',         cat: 'hobby', xp: 10, days: [0, 6] },
+    { id: 'learn',  name: '오늘 새로 알게 된 것 쓰기', cat: 'hobby', xp: 10, on: false }
+  ],
+  /* 요일 0=일 ... 6=토. hw:true 이면 그 요일에 '학원 숙제하기' 할 일이 생김 */
+  academy: [
+    { name: '수영',       type: 'sport', day: 1, start: '16:00', end: '17:00' },
+    { name: '구몬',       type: 'study', day: 1, start: '17:20', end: '17:40', hw: true },
+    { name: '농구',       type: 'sport', day: 1, start: '18:40', end: '20:20' },
+    { name: '인스파이어', type: 'study', day: 2, start: '16:00', end: '19:00', hw: true },
+    { name: '반석',       type: 'study', day: 3, start: '14:00', end: '15:30', hw: true },
+    { name: '반석 자습',  type: 'study', day: 3, start: '15:30', end: '16:00' },
+    { name: '대표팀 축구', type: 'sport', day: 3, start: '17:30', end: '19:20' },
+    { name: '인스파이어', type: 'study', day: 4, start: '16:00', end: '19:00', hw: true },
+    { name: '반석 자습',  type: 'study', day: 5, start: '16:00', end: '16:30' },
+    { name: '반석',       type: 'study', day: 5, start: '16:30', end: '18:00', hw: true }
+  ],
+  plan: [
+    { id: 'p1', title: '일어나기·준비',  start: '08:00', end: '08:40', cat: 'life' },
+    { id: 'p2', title: '공부 시간',      start: '10:00', end: '11:30', cat: 'study', days: [1, 2, 3, 4, 5] },
+    { id: 'p3', title: '점심 먹기',      start: '12:00', end: '13:00', cat: 'life' },
+    { id: 'p4', title: '놀이·취미 시간', start: '13:00', end: '14:00', cat: 'hobby', days: [1, 2, 4, 5] },
+    { id: 'p5', title: '책 읽기·일기',   start: '20:30', end: '21:10', cat: 'study' },
+    { id: 'p6', title: '잠자리 준비',    start: '21:30', end: '22:00', cat: 'life' }
+  ],
+  goalIdeas: [
+    { t: '책 20권 읽기', n: 20 },
+    { t: '영어 단어 300개 외우기', n: 300 },
+    { t: '일기 30편 쓰기', n: 30 },
+    { t: '줄넘기 연속 100개 성공', n: 1 },
+    { t: '혼자 요리 한 가지 만들기', n: 1 }
+  ],
+  bucketIdeas: ['눈사람 만들기', '눈썰매·스케이트 타기', '가족 여행 가기', '영화관 가기', '친구와 신나게 놀기', '빵·쿠키 만들어 보기', '레고 작품 완성하기'],
+  rewards: [
+    { icon: '🎬', name: '영화 한 편 보기', price: 300 },
+    { icon: '🍦', name: '좋아하는 간식 먹기', price: 150 },
+    { icon: '🎮', name: '게임 30분 추가', price: 200 },
+    { icon: '🌠', name: '소원 하나 들어주기', price: 500 }
+  ]
+};
+
+</script>
+<script>
+/* 겨울방학 퀘스트: 체크리스트 + 계획표 + 게임 요소. 설정은 config.js (window.GAME_CONFIG) */
+(function () {
+  'use strict';
+  const C = window.GAME_CONFIG;
+  const KEY = 'wq-' + C.id;
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const CATS = { life: '생활 습관', study: '학습', sport: '운동·건강', hobby: '취미·창의' };
+  const SKINS = { pixel: '레트로 픽셀', neon: '네온 사이버펑크', hiphop: '힙합 스트릿' };
+  const SKIN_BG = { pixel: 'linear-gradient(90deg,#2a2f6b 50%,#ff3b6b 50%)', neon: 'linear-gradient(90deg,#130b3a 50%,#00e5ff 50%)', hiphop: 'linear-gradient(90deg,#ffe23a 50%,#ff3d00 50%)' };
+  const ACCS = [
+    { id: 'star', e: '🌟', n: '반짝 별', p: 30 }, { id: 'cap', e: '🧢', n: '야구 모자', p: 40 },
+    { id: 'phones', e: '🎧', n: '헤드폰', p: 50 }, { id: 'shades', e: '😎', n: '선글라스', p: 40 },
+    { id: 'hat', e: '🎩', n: '멋쟁이 모자', p: 70 }, { id: 'crown', e: '👑', n: '왕관', p: 90 }
+  ];
+  const TITLES = [{ id: 'hunter', n: '퀘스트 헌터', p: 60 }, { id: 'master', n: '방학 마스터', p: 80 }, { id: 'god', n: '갓생러', p: 120 }];
+  const ICONS = {
+    home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.7 1.7 0 0 1 0 3.4h-3a1.7 1.7 0 0 0 0 3.4h4.2"/>',
+    flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    left: '<path d="M15 5l-7 7 7 7"/>',
+    right: '<path d="M9 5l7 7-7 7"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'
+  };
+  const ico = (n, cls) => '<svg class="ico ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
+
+  /* ---------- 작은 도구 ---------- */
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return fmt(d); };
+  const diff = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
+  const today = () => fmt(new Date());
+  const wdOf = s => parse(s).getDay();
+  const mdLabel = s => { const d = parse(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
+  const tm = t => { const p = t.split(':'); return +p[0] * 60 + +p[1]; };
+  const uid = p => p + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- 상태 ---------- */
+  let state = null;
+  let memStore = null;
+  const ui = { tab: 'home', date: null, seg: 'plan', goalSeg: 'goal', ob: { name: '', av: 0 }, parent: false, ptab: 'report', weekStart: null, pin: '', pinMode: null, pinFirst: '' };
+  let pendingLevel = 0;
+
+  function fresh() {
+    const off = {};
+    C.tasks.forEach(t => { if (t.on === false) off[t.id] = 1; });
+    return {
+      v: 1, profile: null, xp: 0, coins: 0, earned: 0, purchases: 0, done: {}, bonus: {}, boosts: {}, freezes: 0,
+      customTasks: [], off: off,
+      planBlocks: C.plan.map(b => Object.assign({}, b)),
+      academy: C.academy.map((a, i) => Object.assign({ id: 'a' + i }, a)),
+      goals: [], rewards: C.rewards.map((r, i) => Object.assign({ id: 'r' + i }, r)), claims: [],
+      owned: { acc: [], title: [] }, equip: { acc: null, title: null },
+      badges: {}, skin: C.defaultSkin, settings: { sound: true, test: false }, pin: null, message: '',
+      vac: Object.assign({}, C.vac), bestStreak: 0
+    };
+  }
+  function readStore() { try { return localStorage.getItem(KEY); } catch (e) { return memStore; } }
+  function writeStore(s) { try { localStorage.setItem(KEY, s); } catch (e) { memStore = s; } }
+  function load(snap) {
+    let raw = readStore(), obj = null;
+    if (raw) { try { obj = JSON.parse(raw); } catch (e) { obj = null; } }
+    if (!obj && snap) obj = snap;
+    state = Object.assign(fresh(), obj || {});
+    state.settings = Object.assign({ sound: true, test: false }, state.settings || {});
+    state.owned = Object.assign({ acc: [], title: [] }, state.owned || {});
+    state.equip = Object.assign({ acc: null, title: null }, state.equip || {});
+    if (obj && snap && snap.pin == null && state.pin == null) state.pin = null;
+  }
+  let saveTimer = 0;
+  function save() {
+    writeStore(JSON.stringify(state));
+    clearTimeout(saveTimer);
+  }
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ state: Object.assign({}, state, { pin: null }) }));
+
+  /* ---------- 레벨 · 스킨 · 스트릭 ---------- */
+  function levelInfo(xp) {
+    let lv = 1, need = 80, rem = xp;
+    while (rem >= need && lv < 99) { rem -= need; lv++; need = 80 + 25 * (lv - 1); }
+    return { lv: lv, into: rem, need: need, pct: Math.round(rem / need * 100) };
+  }
+  const level = () => levelInfo(state.xp).lv;
+  const lvTitle = lv => C.levelTitles[Math.min(C.levelTitles.length - 1, Math.floor((lv - 1) / 3))];
+  const skinOpen = s => level() >= C.skinLevels[s];
+  const titleOf = () => { const t = TITLES.find(x => x.id === state.equip.title); return t ? t.n : lvTitle(level()); };
+
+  function vacDate() {
+    let d = ui.date || today();
+    if (d < state.vac.start) d = state.vac.start;
+    if (d > state.vac.end) d = state.vac.end;
+    return d;
+  }
+  const inVac = d => d >= state.vac.start && d <= state.vac.end;
+  const canCheck = d => state.settings.test || (d <= today() && inVac(d));
+
+  function tasksFor(date) {
+    const w = wdOf(date), out = [], seen = {};
+    C.tasks.forEach(t => { if (state.off[t.id]) return; if (t.days && t.days.indexOf(w) < 0) return; out.push({ key: t.id, name: t.name, cat: t.cat, xp: t.xp }); });
+    state.customTasks.forEach(t => { if (t.days && t.days.indexOf(w) < 0) return; out.push({ key: t.id, name: t.name, cat: t.cat, xp: t.xp, custom: true }); });
+    state.academy.forEach(a => { if (a.day === w && a.hw && !seen[a.name]) { seen[a.name] = 1; out.push({ key: 'hw_' + a.name, name: a.name + ' 숙제하기', cat: 'study', xp: 15, tag: '학원' }); } });
+    out.push({ key: 'rdlog', name: '오늘 읽은 책·글 기록하기', cat: 'study', xp: 15, tag: '독서', reading: true });
+    return out;
+  }
+  function sessionsFor(date) {
+    const w = wdOf(date);
+    return state.academy.filter(a => a.day === w).sort((a, b) => tm(a.start) - tm(b.start)).map(a => ({ key: 'ac_' + a.id, id: a.id, name: a.name, cat: a.type === 'sport' ? 'sport' : 'study', xp: 15, start: a.start, end: a.end }));
+  }
+  const isDone = (date, key) => !!(state.done[date] && state.done[date][key]);
+  function completion(date) {
+    const list = tasksFor(date).concat(sessionsFor(date));
+    const done = list.filter(i => isDone(date, i.key)).length;
+    return { total: list.length, done: done, ratio: list.length ? done / list.length : 0 };
+  }
+  function streakInfo() {
+    const vs = state.vac.start, t = today();
+    if (t < vs) return { cur: 0, best: state.bestStreak };
+    const last = t > state.vac.end ? state.vac.end : t;
+    let cur = 0, best = 0, fz = state.freezes;
+    for (let d = vs; d <= last; d = addDays(d, 1)) {
+      const c = completion(d);
+      if (c.total > 0 && c.ratio >= 0.6) { cur++; best = Math.max(best, cur); }
+      else if (d < last) { if (fz > 0) fz--; else cur = 0; }
+    }
+    state.bestStreak = Math.max(state.bestStreak || 0, best);
+    return { cur: cur, best: state.bestStreak };
+  }
+
+  /* ---------- 보상 · 뱃지 ---------- */
+  const BADGES = [
+    { id: 'first', n: '첫 걸음', d: '처음으로 할 일 완료', e: '👣', f: s => s.total >= 1 },
+    { id: 't25', n: '25개 돌파', d: '할 일 25개 완료', e: '🥉', f: s => s.total >= 25 },
+    { id: 't100', n: '100개 돌파', d: '할 일 100개 완료', e: '🥈', f: s => s.total >= 100 },
+    { id: 't300', n: '300개 돌파', d: '할 일 300개 완료', e: '🥇', f: s => s.total >= 300 },
+    { id: 'clear1', n: '올 클리어', d: '하루 할 일을 모두 완료', e: '🌟', f: s => s.clears >= 1 },
+    { id: 'clear7', n: '올 클리어 7번', d: '올 클리어 7일 달성', e: '💎', f: s => s.clears >= 7 },
+    { id: 'st3', n: '3일 연속', d: '3일 연속 달성', e: '🔥', f: s => s.best >= 3 },
+    { id: 'st7', n: '일주일 연속', d: '7일 연속 달성', e: '🚀', f: s => s.best >= 7 },
+    { id: 'st21', n: '21일 연속', d: '21일 연속 달성', e: '🏆', f: s => s.best >= 21 },
+    { id: 'lv5', n: '레벨 5', d: '레벨 5 도달', e: '⚡', f: s => s.lv >= 5 },
+    { id: 'lv10', n: '레벨 10', d: '레벨 10 도달', e: '👑', f: s => s.lv >= 10 },
+    { id: 'read', n: '독서왕', d: '독서 10번 하기', e: '📚', f: s => s.read >= 10 },
+    { id: 'sport', n: '운동왕', d: '운동·건강 20번', e: '💪', f: s => s.cat.sport >= 20 },
+    { id: 'hw', n: '숙제 해결사', d: '학원 숙제 10번', e: '📝', f: s => s.hw >= 10 },
+    { id: 'wake', n: '아침형 인간', d: '일찍 일어나기 7번', e: '🌅', f: s => s.wake >= 7 },
+    { id: 'goal', n: '목표 달성', d: '방학 목표 1개 달성', e: '🎯', f: s => s.goalsDone >= 1 },
+    { id: 'bucket', n: '버킷 3개', d: '버킷리스트 3개 완료', e: '🎈', f: s => s.bucketDone >= 3 },
+    { id: 'rich', n: '코인 부자', d: '코인 500개 모으기', e: '💰', f: s => s.earned >= 500 },
+    { id: 'shop', n: '첫 쇼핑', d: '상점에서 구매하기', e: '🛍️', f: s => s.purchases >= 1 },
+    { id: 'rdnote', n: '독서 기록가', d: '독서 노트 5편 쓰기', e: '✍️', f: s => s.reads >= 5 }
+  ];
+  function stats() {
+    const s = { total: 0, cat: { life: 0, study: 0, sport: 0, hobby: 0 }, read: 0, hw: 0, wake: 0, clears: Object.keys(state.bonus).length, earned: state.earned, purchases: state.purchases, reads: (state.reads || []).length, lv: level(), best: state.bestStreak || 0 };
+    Object.keys(state.done).forEach(d => {
+      const m = state.done[d];
+      Object.keys(m).forEach(k => {
+        if (k.indexOf('pb_') === 0) return;
+        s.total++;
+        if (s.cat[m[k].c] != null) s.cat[m[k].c]++;
+        if (k === 'read') s.read++;
+        if (k === 'wake') s.wake++;
+        if (k.indexOf('hw_') === 0) s.hw++;
+      });
+    });
+    s.goalsDone = state.goals.filter(g => g.done && g.type === 'goal').length;
+    s.bucketDone = state.goals.filter(g => g.done && g.type === 'bucket').length;
+    s.best = Math.max(s.best, streakInfo().best);
+    return s;
+  }
+  function evalBadges() {
+    const s = stats();
+    BADGES.forEach(b => {
+      if (!state.badges[b.id] && b.f(s)) { state.badges[b.id] = Date.now(); toast(b.e + ' 뱃지 획득! ' + b.n); sfx('clear'); }
+    });
+  }
+
+  function grant(xp, coins, pos) {
+    const before = level();
+    state.xp = Math.max(0, state.xp + xp);
+    state.coins = Math.max(0, state.coins + coins);
+    if (coins > 0) state.earned += coins;
+    if (xp > 0 && pos) floatText(pos, '+' + xp + ' XP');
+    const after = level();
+    if (after > before) pendingLevel = after;
+  }
+  function recheckBonus(date, pos) {
+    const c = completion(date);
+    const full = c.total >= 3 && c.done >= c.total;
+    if (full && !state.bonus[date]) {
+      state.bonus[date] = 1; grant(30, 10, pos);
+      toast('🎉 ' + C.tone.allClear + ' (+30 XP, +10 코인)'); sfx('clear'); confetti();
+    } else if (!full && state.bonus[date]) { delete state.bonus[date]; grant(-30, -10); }
+  }
+  function toggleItem(date, key, meta, pos) {
+    if (!canCheck(date)) { toast(C.tone.locked); sfx('err'); return; }
+    const d = state.done[date] || (state.done[date] = {});
+    if (d[key]) {
+      const m = d[key];
+      const need = m.k + (state.bonus[date] ? 10 : 0);
+      if (state.coins < need) { toast('코인을 이미 써서 취소할 수 없어요.'); sfx('err'); return; }
+      delete d[key];
+      if (!Object.keys(d).length) delete state.done[date];
+      grant(-m.x, -m.k);
+      recheckBonus(date);
+    } else {
+      const mult = state.boosts[date] ? 2 : 1;
+      const xp = meta.xp * mult, k = Math.max(1, Math.round(meta.xp / 5));
+      d[key] = { c: meta.cat, x: xp, k: k, t: Date.now() };
+      grant(xp, k, pos);
+      sfx('check');
+      recheckBonus(date, pos);
+    }
+    evalBadges();
+    save(); render(); afterAction();
+  }
+  function afterAction() {
+    if (pendingLevel) {
+      const lv = pendingLevel; pendingLevel = 0;
+      const unlocked = Object.keys(C.skinLevels).filter(s => C.skinLevels[s] === lv);
+      sfx('level'); confetti();
+      openModal('<div class="lvup"><div>' + esc(C.tone.levelUp) + '</div><div class="big num">Lv.' + lv + '</div><div class="me-name" style="color:var(--ink)">' + esc(lvTitle(lv)) + '</div>' +
+        (unlocked.length ? '<div class="banner good">새 스킨 해금: ' + unlocked.map(s => SKINS[s]).join(', ') + '</div>' : '') +
+        '<button class="btn block" data-act="close">계속하기</button></div>');
+    }
+  }
+
+  /* ---------- 효과 ---------- */
+  let actx = null;
+  function sfx(kind) {
+    if (!state || !state.settings.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const seqs = {
+        check: [[660, 0, .08], [880, .07, .12]], clear: [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .25]],
+        level: [[392, 0, .12], [523, .12, .12], [659, .24, .12], [784, .36, .12], [1047, .5, .35]],
+        buy: [[880, 0, .08], [1175, .08, .15]], err: [[200, 0, .16]]
+      };
+      const n = actx.currentTime;
+      (seqs[kind] || []).forEach(s => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = state.skin === 'pixel' ? 'square' : 'triangle'; o.frequency.value = s[0];
+        g.gain.setValueAtTime(.06, n + s[1]); g.gain.exponentialRampToValueAtTime(.0001, n + s[1] + s[2]);
+        o.connect(g); g.connect(actx.destination); o.start(n + s[1]); o.stop(n + s[1] + s[2] + .02);
+      });
+    } catch (e) { /* 소리가 안 나도 계속 진행 */ }
+  }
+  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function floatText(pos, text) {
+    if (!pos || reduced()) return;
+    const el = document.createElement('div');
+    el.className = 'float'; el.textContent = text; el.style.left = (pos.x - 30) + 'px'; el.style.top = (pos.y - 30) + 'px';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 950);
+  }
+  function toast(msg) {
+    let box = $('.toasts');
+    if (!box) { box = document.createElement('div'); box.className = 'toasts'; document.body.appendChild(box); }
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; box.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+  function confetti() {
+    if (reduced()) return;
+    const cv = document.createElement('canvas'); cv.className = 'confetti'; document.body.appendChild(cv);
+    const w = cv.width = innerWidth, h = cv.height = innerHeight, g = cv.getContext('2d');
+    const cs = ['#ff3b6b', '#00e5ff', '#ffe23a', '#5dff9d', '#ff2ed1', '#ffffff'];
+    const ps = Array.from({ length: 110 }, () => ({ x: w / 2 + (Math.random() - .5) * 120, y: h * .45, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 3, r: 4 + Math.random() * 5, c: cs[Math.floor(Math.random() * cs.length)], rot: Math.random() * 6 }));
+    let f = 0;
+    (function tick() {
+      g.clearRect(0, 0, w, h);
+      ps.forEach(p => { p.vy += .42; p.x += p.vx; p.y += p.vy; p.rot += .2; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c; g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); g.restore(); });
+      if (++f < 100) requestAnimationFrame(tick); else cv.remove();
+    })();
+  }
+
+  /* ---------- 모달 ---------- */
+  function openModal(html) { const m = $('#modal'); m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>'; m.classList.add('open'); }
+  function closeModal() { const m = $('#modal'); m.classList.remove('open'); m.innerHTML = ''; }
+  function confirmBox(title, text, act, data, btn) {
+    openModal('<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p><div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="' + act + '" ' + (data || '') + '>' + esc(btn || '확인') + '</button></div>');
+  }
+
+  /* ---------- 화면 조각 ---------- */
+  function avatar(big) {
+    const p = state.profile, acc = ACCS.find(a => a.id === state.equip.acc);
+    return '<div class="av ' + (big ? 'big' : '') + (state.equip.title ? ' f-gold' : '') + '">' + esc(C.avatars[p.av] || '🙂') + (acc ? '<span class="acc">' + acc.e + '</span>' : '') + '</div>';
+  }
+  function header() {
+    const li = levelInfo(state.xp);
+    return '<div class="top"><div class="me-row">' + avatar() +
+      '<div class="grow"><div class="me-name">' + esc(state.profile.name) + ' <span class="lvl">Lv.' + li.lv + '</span></div><div class="me-title">' + esc(titleOf()) + '</div></div>' +
+      '<span class="pill"><span class="coin-ico">' + ico('coin') + '</span><span class="num">' + state.coins + '</span></span>' +
+      '<button class="icon-btn" data-act="parent" aria-label="부모님 모드">' + ico('lock') + '</button></div>' +
+      '<div class="xpwrap"><span class="num">XP</span><div class="bar"><i style="width:' + li.pct + '%"></i></div><span class="num">' + li.into + '/' + li.need + '</span></div></div>';
+  }
+  function nav() {
+    const items = [['home', '오늘', 'home'], ['plan', '계획표', 'cal'], ['goals', '목표', 'flag'], ['shop', '상점', 'bag'], ['me', '내 정보', 'user']];
+    return '<nav class="nav">' + items.map(i => '<button data-act="tab" data-tab="' + i[0] + '" class="' + (ui.tab === i[0] ? 'on' : '') + '">' + ico(i[2]) + i[1] + '</button>').join('') + '</nav>';
+  }
+  function dateNav(date) {
+    const dayN = diff(date, state.vac.start) + 1, left = diff(state.vac.end, date);
+    const sub = inVac(date) ? '방학 ' + dayN + '일째 · ' + left + '일 남음' : '';
+    return '<div class="date-nav"><button class="icon-btn" data-act="day" data-d="-1" aria-label="전날">' + ico('left') + '</button>' +
+      '<div class="d">' + mdLabel(date) + ' (' + WD[wdOf(date)] + ')' + (date === today() ? ' · 오늘' : '') + '<small>' + sub + '</small></div>' +
+      '<button class="icon-btn" data-act="day" data-d="1" aria-label="다음날">' + ico('right') + '</button></div>';
+  }
+
+  function taskRow(date, t, extra) {
+    const dn = isDone(date, t.key), locked = !canCheck(date);
+    return '<button class="task cat-' + t.cat + (dn ? ' is-done' : '') + (locked ? ' locked' : '') + '" data-act="' + (t.reading ? 'reading' : 'toggle') + '" data-key="' + esc(t.key) + '" data-cat="' + t.cat + '" data-xp="' + t.xp + '" aria-pressed="' + dn + '">' +
+      '<span class="box">' + ico('check') + '</span><span class="grow"><span class="t-name">' + esc(t.name) + '</span>' +
+      '<span class="t-meta">' + (extra || '') + (t.tag ? '<span class="tag">' + esc(t.tag) + '</span>' : '') + '<span class="num">+' + t.xp + ' XP</span></span></span></button>';
+  }
+
+  /* 보상 게임 카드: 올 클리어하면 하루 3판 (게임 본체는 games.js) */
+  function gameCard(date, c) {
+    const gd = state.settings.test ? vacDate() : today();
+    if (date !== gd) return '';
+    if (!state.bonus[date]) {
+      return '<div class="card row card-flat"><span style="font-size:2rem">🔒</span><div class="grow"><b>보상 게임</b><div class="small muted">오늘 할 일을 모두 마치면 열려요 (' + c.done + '/' + c.total + ')</div></div></div>';
+    }
+    const used = (state.play && state.play.used && state.play.used[date]) || 0, left = Math.max(0, 3 - used);
+    return '<div class="card row"><span style="font-size:2rem">🎮</span><div class="grow"><b>보상 게임</b><div class="small muted">이용권 ' + left + '장 남았어요</div></div><button class="btn" data-act="games">게임하러 가기</button></div>';
+  }
+
+  function viewHome() {
+    const date = vacDate(), tasks = tasksFor(date), sess = sessionsFor(date), c = completion(date), t = today();
+    const st = streakInfo(), pct = Math.round(c.ratio * 100), boost = !!state.boosts[date];
+    const circ = 2 * Math.PI * 40;
+    let status = c.total && c.done === c.total ? C.tone.allClear : c.ratio >= .6 ? C.tone.almost : C.tone.start;
+    const greet = C.tone.greet[wdOf(date) % C.tone.greet.length].replace('{n}', state.profile.name);
+    let h = dateNav(date);
+    if (t < state.vac.start) h += '<div class="banner">' + esc(C.tone.preVac) + ' 방학까지 D-' + diff(state.vac.start, t) + ' · ' + esc(C.tone.locked) + '</div>';
+    else if (t > state.vac.end) h += '<div class="banner">방학이 끝났어요! 수고했어요. 지난 기록을 둘러보세요.</div>';
+    if (state.message) h += '<div class="banner msg">💌 부모님 한마디: ' + esc(state.message) + '</div>';
+    h += '<div class="card hero"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="40"/><circle class="fg" cx="50" cy="50" r="40" stroke-dasharray="' + (circ * c.ratio) + ' ' + circ + '"/></svg><b>' + pct + '%</b></div>' +
+      '<div><h2>' + esc(c.total && c.done === c.total ? status : greet) + '</h2><div class="small muted" style="margin-top:2px">' + c.done + ' / ' + c.total + ' 완료 · ' + esc(status) + '</div>' +
+      '<div class="stats"><span class="pill">' + ico('flame') + '<span class="num">' + st.cur + '</span>일 연속</span>' + (boost ? '<span class="pill">' + ico('bolt') + 'XP 2배</span>' : '') + '</div></div></div>';
+    h += gameCard(date, c);
+    if (sess.length) {
+      h += '<div class="sec-title">오늘의 학원 <small>다녀오면 체크!</small></div><div class="tasks">' +
+        sess.map(s => taskRow(date, s, '<span class="time">' + s.start + '–' + s.end + '</span>')).join('') + '</div>';
+    }
+    Object.keys(CATS).forEach(cat => {
+      const list = tasks.filter(x => x.cat === cat);
+      if (!list.length) return;
+      const dn = list.filter(x => isDone(date, x.key)).length;
+      h += '<div class="sec-title"><span class="cat-dot cat-' + cat + '"></span>' + CATS[cat] + ' <small class="num">' + dn + '/' + list.length + '</small></div><div class="tasks">' + list.map(x => taskRow(date, x)).join('') + '</div>';
+    });
+    h += '<button class="btn alt block" data-act="add-task">' + ico('plus') + ' 할 일 추가하기</button>';
+    return h;
+  }
+
+  /* 계획표 */
+  function weekStrip(date) {
+    const sun = addDays(date, -wdOf(date));
+    let h = '<div class="week"><button class="icon-btn sm" style="align-self:center" data-act="day" data-d="-7" aria-label="이전 주">' + ico('left') + '</button>';
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(sun, i), dd = parse(d);
+      h += '<button class="d ' + (d === date ? 'on ' : '') + (inVac(d) ? '' : 'out ') + (i === 0 ? 'sun' : i === 6 ? 'sat' : '') + '" data-act="pick-date" data-date="' + d + '"><small>' + WD[i] + '</small><b class="num">' + dd.getDate() + '</b></button>';
+    }
+    return h + '<button class="icon-btn sm" style="align-self:center" data-act="day" data-d="7" aria-label="다음 주">' + ico('right') + '</button></div>';
+  }
+  function timeline(date) {
+    const w = wdOf(date), H0 = 7, H1 = 22, PH = 54, items = [];
+    state.planBlocks.filter(b => !b.days || b.days.indexOf(w) >= 0).forEach(b => items.push({ kind: 'pb', id: b.id, key: 'pb_' + b.id, title: b.title, s: tm(b.start), e: tm(b.end), cat: b.cat }));
+    sessionsFor(date).forEach(a => items.push({ kind: 'ac', id: a.id, key: a.key, title: a.name, s: tm(a.start), e: tm(a.end), cat: a.cat }));
+    items.sort((a, b) => a.s - b.s || a.e - b.e);
+    let cluster = [], lanes = [], cEnd = 0;
+    const flush = () => { cluster.forEach(c => { c.n = lanes.length; }); cluster = []; lanes = []; };
+    items.forEach(it => {
+      if (cluster.length && it.s >= cEnd) flush();
+      let i = lanes.findIndex(e => e <= it.s);
+      if (i < 0) { i = lanes.length; lanes.push(0); }
+      lanes[i] = it.e; it.lane = i; cluster.push(it); cEnd = Math.max(cEnd, it.e);
+    });
+    flush();
+    let h = '<div class="tl" style="height:' + ((H1 - H0) * PH) + 'px">';
+    for (let hr = H0; hr <= H1; hr++) h += '<div class="hr" style="top:' + ((hr - H0) * PH) + 'px"><span>' + hr + '시</span></div>';
+    items.forEach(it => {
+      const top = (Math.max(it.s, H0 * 60) - H0 * 60) / 60 * PH, ht = Math.max(30, (it.e - Math.max(it.s, H0 * 60)) / 60 * PH - 2);
+      h += '<button class="blk cat-' + it.cat + (ht < 46 ? ' short' : '') + (it.kind === 'ac' ? ' ac' : '') + (isDone(date, it.key) ? ' done' : '') + '" data-act="blk" data-kind="' + it.kind + '" data-id="' + it.id + '" style="top:' + top + 'px;height:' + ht + 'px;left:' + (it.lane / it.n * 100) + '%;width:calc(' + (100 / it.n) + '% - 3px)">' +
+        (it.kind === 'ac' ? '🏫 ' : '') + esc(it.title) + '<small class="num">' + minToTime(it.s) + '–' + minToTime(it.e) + '</small></button>';
+    });
+    if (date === today()) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (m >= H0 * 60 && m <= H1 * 60) h += '<div class="now" style="top:' + ((m - H0 * 60) / 60 * PH) + 'px"></div>'; }
+    return h + '</div>';
+  }
+  const minToTime = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  function viewPlan() {
+    const date = vacDate();
+    let h = dateNav(date) + weekStrip(date) +
+      '<div class="seg"><button data-act="seg" data-v="plan" class="' + (ui.seg === 'plan' ? 'on' : '') + '">하루 계획표</button><button data-act="seg" data-v="manage" class="' + (ui.seg === 'manage' ? 'on' : '') + '">할 일 관리</button></div>';
+    if (ui.seg === 'plan') {
+      h += '<div class="card card-flat">' + timeline(date) + '</div>' +
+        '<div class="small" style="color:var(--bg-ink)">점선 칸은 학원 일정이에요. 칸을 누르면 지켰는지 체크할 수 있어요.</div>' +
+        '<button class="btn block" data-act="add-block">' + ico('plus') + ' 계획 추가하기</button>';
+    } else {
+      Object.keys(CATS).forEach(cat => {
+        const defs = C.tasks.filter(t => t.cat === cat), cus = state.customTasks.filter(t => t.cat === cat);
+        h += '<div class="sec-title"><span class="cat-dot cat-' + cat + '"></span>' + CATS[cat] + '</div><div class="card stack" style="gap:2px">' +
+          defs.map(t => '<div class="mt-row"><div class="grow"><b>' + esc(t.name) + '</b><div class="small muted">' + daysLabel(t.days) + ' · +' + t.xp + ' XP</div></div><button class="sw ' + (state.off[t.id] ? '' : 'on') + '" data-act="task-sw" data-id="' + t.id + '" aria-label="' + esc(t.name) + ' 켜기/끄기"></button></div>').join('') +
+          cus.map(t => '<div class="mt-row"><div class="grow"><b>' + esc(t.name) + ' <span class="tag">내가 추가</span></b><div class="small muted">' + daysLabel(t.days) + ' · +' + t.xp + ' XP</div></div><button class="icon-btn sm" data-act="del-task" data-id="' + t.id + '" aria-label="삭제">' + ico('trash') + '</button></div>').join('') + '</div>';
+      });
+      h += '<button class="btn block" data-act="add-task">' + ico('plus') + ' 내 할 일 만들기</button>';
+    }
+    return h;
+  }
+  const daysLabel = d => !d ? '매일' : (d.length === 7 ? '매일' : d.map(x => WD[x]).join('·'));
+
+  /* 목표 */
+  function viewGoals() {
+    const seg = ui.goalSeg, list = state.goals.filter(g => g.type === seg);
+    let h = '<div class="seg"><button data-act="gseg" data-v="goal" class="' + (seg === 'goal' ? 'on' : '') + '">방학 목표</button><button data-act="gseg" data-v="bucket" class="' + (seg === 'bucket' ? 'on' : '') + '">버킷리스트</button></div>' +
+      '<div class="small" style="color:var(--bg-ink)">' + (seg === 'goal' ? '숫자로 채워 가는 큰 목표예요. 달성하면 +60 XP, +20 코인!' : '방학에 꼭 하고 싶은 일이에요. 하나 이루면 +40 XP, +15 코인!') + '</div>';
+    if (!list.length) h += '<div class="card center muted">아직 없어요. 아래에서 하나 만들어 봐요!</div>';
+    list.forEach(g => {
+      const multi = g.target > 1;
+      h += '<div class="card goal ' + (g.done ? 'done' : '') + '"><div class="row"><div class="grow t">' + (g.done ? '✅ ' : '') + esc(g.title) + '</div><button class="icon-btn sm" data-act="del-goal" data-id="' + g.id + '" aria-label="삭제">' + ico('trash') + '</button></div>' +
+        (multi ? '<div class="bar thin"><i style="width:' + Math.min(100, Math.round(g.cur / g.target * 100)) + '%"></i></div><div class="cnt"><button class="icon-btn sm" data-act="goal-step" data-id="' + g.id + '" data-d="-1">' + ico('minus') + '</button><span class="n">' + g.cur + ' / ' + g.target + '</span><button class="icon-btn sm" data-act="goal-step" data-id="' + g.id + '" data-d="1">' + ico('plus') + '</button>' + (g.target >= 20 ? '<button class="btn sm alt" data-act="goal-step" data-id="' + g.id + '" data-d="5">+5</button>' : '') + '</div>'
+          : '<button class="btn sm ' + (g.done ? 'alt' : '') + '" data-act="goal-step" data-id="' + g.id + '" data-d="' + (g.done ? -1 : 1) + '">' + (g.done ? '완료 취소' : '해냈어요!') + '</button>') + '</div>';
+    });
+    return h + '<button class="btn block" data-act="add-goal">' + ico('plus') + ' ' + (seg === 'goal' ? '목표' : '버킷리스트') + ' 추가하기</button>';
+  }
+  function goalStep(id, d) {
+    const g = state.goals.find(x => x.id === id); if (!g) return;
+    const was = g.done;
+    g.cur = clamp(g.cur + d, 0, g.target);
+    g.done = g.cur >= g.target;
+    const xp = g.type === 'goal' ? 60 : 40, k = g.type === 'goal' ? 20 : 15;
+    if (!was && g.done) { grant(xp, k); toast('🎯 달성! +' + xp + ' XP, +' + k + ' 코인'); sfx('clear'); confetti(); }
+    else if (was && !g.done) {
+      if (state.coins < k) { g.cur = g.target; g.done = true; toast('코인을 이미 써서 취소할 수 없어요.'); return; }
+      grant(-xp, -k);
+    } else sfx('check');
+    evalBadges(); save(); render(); afterAction();
+  }
+
+  /* 상점 */
+  function viewShop() {
+    const boostOn = !!state.boosts[today()];
+    let h = '<div class="card row"><span class="coin-ico">' + ico('coin', '') + '</span><div class="grow"><b>내 코인</b><div class="small muted">할 일을 하면 모여요</div></div><b class="num" style="font-size:1.5rem">' + state.coins + '</b></div>';
+    h += '<div class="sec-title">부모님 보상 <small>진짜 보상으로 바꿔요</small></div><div class="shop-grid">' +
+      state.rewards.map(r => '<div class="item"><div class="e">' + esc(r.icon) + '</div><div class="n">' + esc(r.name) + '</div><div class="price"><span class="coin-ico">' + ico('coin') + '</span>' + r.price + '</div><button class="btn sm ' + (state.coins >= r.price ? '' : 'off') + '" data-act="buy-ask" data-kind="reward" data-id="' + r.id + '">교환하기</button></div>').join('') + '</div>';
+    const myClaims = state.claims.filter(c => c.status === 'pending');
+    if (myClaims.length) h += '<div class="card stack"><b>🎁 내 보상함 (부모님 확인 기다리는 중)</b>' + myClaims.map(c => '<div class="row"><span class="grow">' + esc(c.icon) + ' ' + esc(c.name) + '</span><span class="small muted">' + mdLabel(c.date) + '</span></div>').join('') + '</div>';
+    h += '<div class="sec-title">아이템</div><div class="shop-grid">' +
+      '<div class="item"><div class="e">⚡</div><div class="n">XP 2배권<br><span class="small muted">오늘 하루 · 새로 체크하는 것부터</span></div><div class="price"><span class="coin-ico">' + ico('coin') + '</span>40</div><button class="btn sm ' + (state.coins >= 40 && !boostOn ? '' : 'off') + '" data-act="buy-ask" data-kind="boost" data-id="b">' + (boostOn ? '사용 중' : '구매') + '</button></div>' +
+      '<div class="item"><div class="e">🛡️</div><div class="n">연속 보호권<br><span class="small muted">하루 쉬어도 연속 유지 (보유 ' + state.freezes + ')</span></div><div class="price"><span class="coin-ico">' + ico('coin') + '</span>60</div><button class="btn sm ' + (state.coins >= 60 ? '' : 'off') + '" data-act="buy-ask" data-kind="freeze" data-id="f">구매</button></div></div>';
+    h += '<div class="sec-title">꾸미기</div><div class="shop-grid">' +
+      ACCS.map(a => { const own = state.owned.acc.indexOf(a.id) >= 0, on = state.equip.acc === a.id; return '<div class="item"><div class="e">' + a.e + '</div><div class="n">' + a.n + '</div>' + (own ? '<button class="btn sm ' + (on ? '' : 'alt') + '" data-act="equip" data-kind="acc" data-id="' + a.id + '">' + (on ? '착용 중' : '착용하기') + '</button>' : '<div class="price"><span class="coin-ico">' + ico('coin') + '</span>' + a.p + '</div><button class="btn sm ' + (state.coins >= a.p ? '' : 'off') + '" data-act="buy-ask" data-kind="acc" data-id="' + a.id + '">구매</button>') + '</div>'; }).join('') +
+      TITLES.map(a => { const own = state.owned.title.indexOf(a.id) >= 0, on = state.equip.title === a.id; return '<div class="item"><div class="e">🏷️</div><div class="n">칭호 · ' + a.n + '</div>' + (own ? '<button class="btn sm ' + (on ? '' : 'alt') + '" data-act="equip" data-kind="title" data-id="' + a.id + '">' + (on ? '사용 중' : '사용하기') + '</button>' : '<div class="price"><span class="coin-ico">' + ico('coin') + '</span>' + a.p + '</div><button class="btn sm ' + (state.coins >= a.p ? '' : 'off') + '" data-act="buy-ask" data-kind="title" data-id="' + a.id + '">구매</button>') + '</div>'; }).join('') + '</div>';
+    return h;
+  }
+  function buyAsk(kind, id) {
+    let name, price;
+    if (kind === 'reward') { const r = state.rewards.find(x => x.id === id); name = r.name; price = r.price; }
+    else if (kind === 'boost') { name = 'XP 2배권'; price = 40; if (state.boosts[today()]) { toast('오늘은 이미 사용 중이에요.'); return; } }
+    else if (kind === 'freeze') { name = '연속 보호권'; price = 60; }
+    else if (kind === 'acc') { const a = ACCS.find(x => x.id === id); name = a.n; price = a.p; }
+    else { const a = TITLES.find(x => x.id === id); name = '칭호 ' + a.n; price = a.p; }
+    if (state.coins < price) { toast('코인이 ' + (price - state.coins) + '개 모자라요.'); sfx('err'); return; }
+    confirmBox('구매할까요?', name + ' · 코인 ' + price + '개를 써요.', 'buy', 'data-kind="' + kind + '" data-id="' + id + '" data-price="' + price + '"', '구매하기');
+  }
+  function buy(kind, id, price) {
+    if (state.coins < price) return;
+    state.coins -= price; state.purchases++;
+    if (kind === 'reward') { const r = state.rewards.find(x => x.id === id); state.claims.unshift({ id: uid('c'), name: r.name, icon: r.icon, price: price, date: today(), status: 'pending' }); toast('🎁 부모님께 보여 주세요!'); }
+    else if (kind === 'boost') { state.boosts[today()] = 1; toast('⚡ 오늘 XP 2배!'); }
+    else if (kind === 'freeze') { state.freezes++; toast('🛡️ 연속 보호권 +1'); }
+    else if (kind === 'acc') { state.owned.acc.push(id); state.equip.acc = id; toast('착용했어요!'); }
+    else { state.owned.title.push(id); state.equip.title = id; toast('칭호를 바꿨어요!'); }
+    sfx('buy'); evalBadges(); save(); closeModal(); render();
+  }
+
+  /* 내 정보 */
+  function viewMe() {
+    const li = levelInfo(state.xp), s = stats(), st = streakInfo(), t = today();
+    let h = '<div class="card row">' + avatar(true) + '<div class="grow"><div class="me-name" style="color:var(--ink);font-size:1.4rem">' + esc(state.profile.name) + '</div><div class="muted">' + esc(titleOf()) + ' · <span class="num">Lv.' + li.lv + '</span></div>' +
+      '<button class="btn sm alt" style="margin-top:6px" data-act="edit-profile">이름·캐릭터 바꾸기</button></div></div>';
+    h += '<div class="stat3"><div><b>' + s.total + '</b><span>완료한 일</span></div><div><b>' + st.cur + '</b><span>연속 일수</span></div><div><b>' + s.clears + '</b><span>올 클리어</span></div></div>';
+    h += '<div class="sec-title">스킨 <small>레벨이 오르면 열려요</small></div><div class="skin-grid">' +
+      Object.keys(SKINS).sort((a, b) => C.skinLevels[a] - C.skinLevels[b]).map(k => '<button class="skin ' + (state.skin === k ? 'on ' : '') + (skinOpen(k) ? '' : 'lock') + '" data-act="skin" data-s="' + k + '"><span class="sw-prev" style="background:' + SKIN_BG[k] + '"></span>' + SKINS[k] + '<span class="small num">' + (skinOpen(k) ? (state.skin === k ? '사용 중' : '사용하기') : '🔒 Lv.' + C.skinLevels[k]) + '</span></button>').join('') + '</div>';
+    const got = BADGES.filter(b => state.badges[b.id]).length;
+    h += '<div class="sec-title">뱃지 <small class="num">' + got + '/' + BADGES.length + '</small></div><div class="badge-grid">' +
+      BADGES.map(b => '<div class="bd ' + (state.badges[b.id] ? '' : 'lock') + '"><span class="e">' + b.e + '</span>' + b.n + '<span style="font-weight:500;opacity:.8">' + b.d + '</span></div>').join('') + '</div>';
+    h += '<div class="sec-title">방학 출석 달력</div><div class="card"><div class="heat">' + WD.map(w => '<div class="wd">' + w + '</div>').join('');
+    const first = state.vac.start; let blanks = wdOf(first);
+    for (let i = 0; i < blanks; i++) h += '<div></div>';
+    for (let d = first; d <= state.vac.end; d = addDays(d, 1)) {
+      const c = completion(d), future = d > t && !state.settings.test;
+      const lv = future ? 'none' : c.total === 0 ? '' : c.done === c.total ? 'l3' : c.ratio >= .6 ? 'l2' : c.done > 0 ? 'l1' : '';
+      h += '<div class="h ' + lv + (d === t ? ' today' : '') + '" title="' + mdLabel(d) + '">' + parse(d).getDate() + '</div>';
+    }
+    h += '</div><div class="small muted" style="margin-top:8px">색이 진할수록 많이 해냈어요. 테두리가 있는 칸이 오늘이에요.</div></div>';
+    h += '<div class="card row"><div class="grow"><b>효과음</b></div><button class="sw ' + (state.settings.sound ? 'on' : '') + '" data-act="sound" aria-label="효과음 켜기/끄기"></button></div>';
+    return h;
+  }
+
+  /* ---------- 첫 화면 ---------- */
+  function viewOnboard() {
+    const t = today();
+    return '<div class="onb"><div class="countdown num">' + (t < state.vac.start ? 'D-' + diff(state.vac.start, t) : mdLabel(state.vac.start) + ' ~ ' + mdLabel(state.vac.end)) + '</div>' +
+      '<h1>' + esc(C.appName) + '</h1><p class="sub">' + esc(C.gradeLabel) + ' · ' + esc(C.tone.welcome) + '</p>' +
+      '<div class="card stack"><div class="field"><label for="ob-name">닉네임</label><input class="in" id="ob-name" maxlength="8" placeholder="최대 8글자" value="' + esc(ui.ob.name) + '" autocomplete="off"></div>' +
+      '<div class="field"><label>캐릭터</label><div class="av-pick">' + C.avatars.map((a, i) => '<button data-act="ob-av" data-i="' + i + '" class="' + (ui.ob.av === i ? 'on' : '') + '" aria-label="캐릭터 ' + (i + 1) + '">' + a + '</button>').join('') + '</div></div>' +
+      '<button class="btn block" data-act="ob-go">시작하기</button></div></div>';
+  }
+
+  /* ---------- 부모님 모드 ---------- */
+  function viewParent() {
+    const tabs = [['report', '주간 리포트'], ['reward', '보상'], ['sched', '학원 일정'], ['set', '설정']];
+    let h = '<div class="parent-wrap"><div class="p-head"><button class="icon-btn" data-act="p-exit" aria-label="나가기">' + ico('left') + '</button><h1>부모님 모드</h1><span class="pill small">' + esc(state.profile.name) + '</span></div>' +
+      '<div style="padding:0 16px 8px"><div class="seg">' + tabs.map(t => '<button data-act="ptab" data-v="' + t[0] + '" class="' + (ui.ptab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div></div><div class="main">';
+    if (ui.ptab === 'report') h += pReport();
+    else if (ui.ptab === 'reward') h += pReward();
+    else if (ui.ptab === 'sched') h += pSched();
+    else h += pSettings();
+    return h + '</div></div>';
+  }
+  function pReport() {
+    const t = today();
+    if (!ui.weekStart) { const b = vacDate(); ui.weekStart = addDays(b, -wdOf(b)); }
+    const ws = ui.weekStart, days = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(ws, i));
+    let sumDone = 0, sumTotal = 0, xpW = 0, clears = 0, acDone = 0, acTotal = 0, active = 0, best = null;
+    const cat = { life: [0, 0], study: [0, 0], sport: [0, 0], hobby: [0, 0] };
+    const cols = days.map(d => {
+      if (!inVac(d) || (d > t && !state.settings.test)) return { d: d, none: true };
+      const list = tasksFor(d), ss = sessionsFor(d), c = completion(d);
+      sumDone += c.done; sumTotal += c.total; active++;
+      list.forEach(x => { cat[x.cat][1]++; if (isDone(d, x.key)) cat[x.cat][0]++; });
+      ss.forEach(x => { acTotal++; if (isDone(d, x.key)) acDone++; });
+      Object.keys(state.done[d] || {}).forEach(k => { xpW += state.done[d][k].x; });
+      if (state.bonus[d]) { clears++; xpW += 30; }
+      const r = Math.round(c.ratio * 100);
+      if (c.total && (!best || r > best.r)) best = { d: d, r: r };
+      return { d: d, r: r, full: c.total > 0 && c.done === c.total };
+    });
+    const avg = sumTotal ? Math.round(sumDone / sumTotal * 100) : 0;
+    let h = '<div class="row"><button class="icon-btn" data-act="pweek" data-d="-7" aria-label="이전 주">' + ico('left') + '</button><div class="grow center sec-title" style="justify-content:center">' + mdLabel(ws) + ' ~ ' + mdLabel(days[6]) + '</div><button class="icon-btn" data-act="pweek" data-d="7" aria-label="다음 주">' + ico('right') + '</button></div>';
+    h += '<div class="stat3"><div><b>' + avg + '%</b><span>평균 달성률</span></div><div><b>' + sumDone + '</b><span>완료한 일</span></div><div><b>' + xpW + '</b><span>얻은 XP</span></div></div>';
+    h += '<div class="card"><div class="wk-chart">' + cols.map(c => '<div class="wk-col"><span class="num">' + (c.none ? '-' : c.r) + '</span><div class="stick ' + (c.none ? 'none' : c.full ? 'full' : '') + '" style="height:' + (c.none ? 6 : Math.max(3, c.r * 1.2)) + 'px"></div><span>' + WD[wdOf(c.d)] + '<br><span class="muted num">' + parse(c.d).getDate() + '</span></span></div>').join('') + '</div></div>';
+    h += '<div class="card stack"><b>영역별 달성</b>' + Object.keys(cat).map(k => '<div class="cat-line cat-' + k + '"><span><span class="cat-dot"></span> ' + CATS[k] + '</span><div class="bar thin"><i style="width:' + (cat[k][1] ? Math.round(cat[k][0] / cat[k][1] * 100) : 0) + '%"></i></div><span class="num">' + cat[k][0] + '/' + cat[k][1] + '</span></div>').join('') + '</div>';
+    h += '<div class="card stack"><b>이번 주 한 줄 요약</b><div>' + (active ? esc(state.profile.name) + '(은)는 이번 주 ' + active + '일 중 올 클리어 ' + clears + '일, 학원 ' + acDone + '/' + acTotal + '회 다녀왔어요.' + (best ? ' 가장 잘한 날은 ' + WD[wdOf(best.d)] + '요일(' + best.r + '%)이에요.' : '') : '아직 기록이 없는 주예요.') + '</div></div>';
+    const wkReads = (state.reads || []).filter(r => r.date >= ws && r.date <= days[6]);
+    h += '<div class="card stack"><b>이번 주 독서 노트 ' + wkReads.length + '편</b>' + (wkReads.length ? wkReads.map(r => '<div class="small">📖 ' + esc(r.title) + ' · ' + esc(r.note) + '</div>').join('') : '<div class="small muted">아직 쓴 독서 노트가 없어요.</div>') + '</div>';
+    h += '<div class="card stack"><b>지금까지</b><div class="small">레벨 ' + level() + ' · 누적 XP ' + state.xp + ' · 연속 ' + streakInfo().cur + '일 (최고 ' + state.bestStreak + '일) · 뱃지 ' + Object.keys(state.badges).length + '개</div></div>';
+    return h;
+  }
+  function pReward() {
+    const pend = state.claims.filter(c => c.status === 'pending'), done = state.claims.filter(c => c.status !== 'pending').slice(0, 5);
+    let h = '<div class="sec-title">교환 요청 <small>' + pend.length + '건</small></div><div class="card">' +
+      (pend.length ? pend.map(c => '<div class="claim"><span style="font-size:1.6rem">' + esc(c.icon) + '</span><div class="grow"><b>' + esc(c.name) + '</b><div class="small muted">' + mdLabel(c.date) + ' · 코인 ' + c.price + '</div></div><button class="btn sm" data-act="claim-ok" data-id="' + c.id + '">지급 완료</button><button class="icon-btn sm" data-act="claim-no" data-id="' + c.id + '" aria-label="거절하고 코인 돌려주기">' + ico('x') + '</button></div>').join('') : '<div class="muted center">대기 중인 요청이 없어요.</div>') + '</div>';
+    if (done.length) h += '<div class="card stack"><b>최근 지급</b>' + done.map(c => '<div class="small">' + esc(c.icon) + ' ' + esc(c.name) + ' · ' + mdLabel(c.date) + (c.status === 'refund' ? ' (코인 환불)' : ' · 지급 완료') + '</div>').join('') + '</div>';
+    h += '<div class="sec-title">상점 보상 목록</div><div class="card stack" style="gap:2px">' + state.rewards.map(r => '<div class="mt-row"><span style="font-size:1.5rem">' + esc(r.icon) + '</span><div class="grow"><b>' + esc(r.name) + '</b><div class="small muted num">코인 ' + r.price + '</div></div><button class="icon-btn sm" data-act="del-reward" data-id="' + r.id + '" aria-label="삭제">' + ico('trash') + '</button></div>').join('') + '</div>';
+    return h + '<button class="btn block" data-act="add-reward">' + ico('plus') + ' 보상 추가하기</button>';
+  }
+  function pSched() {
+    let h = '<div class="small" style="color:var(--bg-ink)">학원 일정은 아이의 계획표와 오늘 퀘스트에 자동으로 나타나요. 방학 특강 때문에 바뀌면 여기서 고쳐 주세요. 숙제가 있는 학원은 그 요일에 "숙제하기" 할 일이 생겨요.</div>';
+    [1, 2, 3, 4, 5, 6, 0].forEach(w => {
+      const list = state.academy.filter(a => a.day === w).sort((a, b) => tm(a.start) - tm(b.start));
+      h += '<div class="card stack" style="gap:4px"><b>' + WD[w] + '요일</b>' + (list.length ? list.map(a => '<div class="mt-row"><div class="grow"><b>' + esc(a.name) + '</b>' + (a.hw ? ' <span class="tag">숙제</span>' : '') + '<div class="small muted num">' + a.start + '–' + a.end + '</div></div><button class="icon-btn sm" data-act="del-ac" data-id="' + a.id + '" aria-label="삭제">' + ico('trash') + '</button></div>').join('') : '<div class="small muted">학원 없음</div>') + '</div>';
+    });
+    return h + '<button class="btn block" data-act="add-ac">' + ico('plus') + ' 학원 일정 추가</button><button class="btn alt block" data-act="reset-ac">처음 시간표로 되돌리기</button>';
+  }
+  function pSettings() {
+    return '<div class="card stack"><b>부모님 한마디</b><div class="muted">' + (state.message ? esc(state.message) : '아직 없어요') + '</div><button class="btn sm alt" data-act="edit-msg">쓰기·고치기</button></div>' +
+      '<div class="card stack"><b>방학 기간</b><div>' + mdLabel(state.vac.start) + ' ~ ' + mdLabel(state.vac.end) + ' (' + (diff(state.vac.end, state.vac.start) + 1) + '일)</div><button class="btn sm alt" data-act="edit-vac">기간 바꾸기</button></div>' +
+      '<div class="card stack"><div class="row"><div class="grow"><b>체험 모드</b><div class="small muted">켜면 방학 전이나 미래 날짜도 체크할 수 있어요. 써 본 뒤에는 초기화해 주세요.</div></div><button class="sw ' + (state.settings.test ? 'on' : '') + '" data-act="test-mode" aria-label="체험 모드"></button></div></div>' +
+      '<div class="card stack"><b>PIN</b><button class="btn sm alt" data-act="change-pin">PIN 바꾸기</button></div>' +
+      '<div class="card stack"><b>기록 백업·복원</b><div class="small muted">기록은 이 기기의 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업해 두세요.</div><button class="btn sm alt" data-act="backup">백업 코드 보기</button><button class="btn sm alt" data-act="restore">백업 코드로 복원</button></div>' +
+      '<div class="card stack"><b>초기화</b><div class="small muted">XP, 코인, 체크 기록, 뱃지를 모두 지우고 처음부터 시작해요.</div><button class="btn sm danger" data-act="reset-ask">모든 기록 지우기</button></div>';
+  }
+
+  /* ---------- 렌더 ---------- */
+  function render() {
+    document.documentElement.dataset.skin = state.skin;
+    const root = $('#app'), old = $('.main'), top = old ? old.scrollTop : 0, key = ui.tab + ui.parent + ui.ptab + ui.seg + ui.goalSeg;
+    if (!state.profile) { root.innerHTML = viewOnboard(); return; }
+    if (ui.parent) { root.innerHTML = viewParent(); }
+    else {
+      const v = { home: viewHome, plan: viewPlan, goals: viewGoals, shop: viewShop, me: viewMe }[ui.tab]();
+      root.innerHTML = header() + '<main class="main">' + v + '</main>' + nav();
+    }
+    const m = $('.main');
+    if (m && render.key === key) m.scrollTop = top;
+    render.key = key;
+  }
+
+  /* ---------- 모달 폼 ---------- */
+  function dayChips(sel) {
+    return '<div class="row" style="flex-wrap:wrap;gap:6px" id="day-chips">' + [1, 2, 3, 4, 5, 6, 0].map(w => '<button type="button" class="chip ' + ((!sel || sel.indexOf(w) >= 0) ? 'on' : '') + '" data-act="chip" data-w="' + w + '">' + WD[w] + '</button>').join('') + '</div>';
+  }
+  const pickedDays = () => { const a = Array.from(document.querySelectorAll('#day-chips .chip.on')).map(e => +e.dataset.w); return a.length === 7 ? null : a; };
+  function catPick(sel) { return '<div class="row" style="flex-wrap:wrap;gap:6px" id="cat-pick">' + Object.keys(CATS).map(k => '<button type="button" class="chip cat-' + k + (k === sel ? ' on' : '') + '" data-act="catchip" data-c="' + k + '"><span class="cat-dot"></span>' + CATS[k] + '</button>').join('') + '</div>'; }
+  const pickedCat = () => { const e = $('#cat-pick .chip.on'); return e ? e.dataset.c : 'life'; };
+  const val = id => ($('#' + id) ? $('#' + id).value.trim() : '');
+
+  function openAddTask() {
+    openModal('<h3>내 할 일 만들기</h3><div class="field"><label for="f-name">할 일</label><input class="in" id="f-name" maxlength="30" placeholder="예: 피아노 연습 15분" autocomplete="off"></div>' +
+      '<div class="field"><label>영역</label>' + catPick('life') + '</div><div class="field"><label>얼마나 어려운가요?</label><div class="row" id="xp-pick" style="gap:6px">' + [[5, '가벼움 +5'], [10, '보통 +10'], [15, '도전 +15'], [20, '대단 +20']].map(x => '<button type="button" class="chip ' + (x[0] === 10 ? 'on' : '') + '" data-act="xpchip" data-x="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div>' +
+      '<div class="field"><label>요일</label>' + dayChips(null) + '</div><div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="save-task">만들기</button></div>');
+  }
+  function openAddBlock() {
+    openModal('<h3>계획 추가하기</h3><div class="field"><label for="f-name">무엇을 할까요?</label><input class="in" id="f-name" maxlength="20" placeholder="예: 피아노 연습" autocomplete="off"></div>' +
+      '<div class="row"><div class="field grow"><label for="f-s">시작</label><input class="in" type="time" id="f-s" value="15:00"></div><div class="field grow"><label for="f-e">끝</label><input class="in" type="time" id="f-e" value="16:00"></div></div>' +
+      '<div class="field"><label>영역</label>' + catPick('hobby') + '</div><div class="field"><label>반복 요일</label>' + dayChips([wdOf(vacDate())]) + '</div>' +
+      '<div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="save-block">추가</button></div>');
+  }
+  function openAddGoal() {
+    const seg = ui.goalSeg;
+    openModal('<h3>' + (seg === 'goal' ? '방학 목표 만들기' : '버킷리스트 추가') + '</h3><div class="field"><label for="f-name">' + (seg === 'goal' ? '목표' : '하고 싶은 일') + '</label><input class="in" id="f-name" maxlength="30" autocomplete="off"></div>' +
+      (seg === 'goal' ? '<div class="field"><label for="f-n">목표 숫자 (1이면 한 번에 체크)</label><input class="in" type="number" id="f-n" min="1" max="999" value="10" inputmode="numeric"></div>' : '') +
+      '<div class="small muted">아이디어를 누르면 자동으로 채워져요</div><div class="idea-list">' +
+      (seg === 'goal' ? C.goalIdeas.map(g => '<button type="button" class="chip" data-act="idea" data-t="' + esc(g.t) + '" data-n="' + g.n + '">' + esc(g.t) + '</button>').join('') : C.bucketIdeas.map(g => '<button type="button" class="chip" data-act="idea" data-t="' + esc(g) + '" data-n="1">' + esc(g) + '</button>').join('')) +
+      '</div><div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="save-goal">추가</button></div>');
+  }
+  function openProfile() {
+    ui.ob = { name: state.profile.name, av: state.profile.av };
+    openModal('<h3>이름·캐릭터 바꾸기</h3><div class="field"><label for="ob-name">닉네임</label><input class="in" id="ob-name" maxlength="8" value="' + esc(state.profile.name) + '"></div><div class="av-pick" id="pf-av">' +
+      C.avatars.map((a, i) => '<button data-act="pf-av" data-i="' + i + '" class="' + (i === state.profile.av ? 'on' : '') + '">' + a + '</button>').join('') + '</div><div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="save-profile">저장</button></div>');
+  }
+  function pinModal(mode, msg) {
+    ui.pin = ''; ui.pinMode = mode;
+    const title = mode === 'new' ? 'PIN 만들기' : mode === 'new2' ? 'PIN 한 번 더 입력' : mode === 'change' ? '새 PIN 만들기' : '부모님 PIN 입력';
+    openModal('<h3>' + title + '</h3><div class="small muted">' + esc(msg || (mode === 'enter' ? '4자리 숫자를 눌러 주세요.' : '부모님만 아는 4자리 숫자를 정해 주세요.')) + '</div><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="keypad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<button data-act="key" data-k="' + n + '">' + n + '</button>').join('') + '<button data-act="close" aria-label="닫기">' + ico('x') + '</button><button data-act="key" data-k="0">0</button><button data-act="key" data-k="del" aria-label="지우기">' + ico('left') + '</button></div>');
+  }
+  function pinKey(k) {
+    if (k === 'del') ui.pin = ui.pin.slice(0, -1); else if (ui.pin.length < 4) ui.pin += k;
+    document.querySelectorAll('#dots i').forEach((e, i) => e.classList.toggle('on', i < ui.pin.length));
+    if (ui.pin.length < 4) return;
+    const p = ui.pin, mode = ui.pinMode;
+    if (mode === 'enter') {
+      if (p === state.pin) { closeModal(); ui.parent = true; ui.ptab = 'report'; ui.weekStart = null; render(); }
+      else { const d = $('#dots'); d.classList.add('shake'); sfx('err'); setTimeout(() => { ui.pin = ''; document.querySelectorAll('#dots i').forEach(e => e.classList.remove('on')); d.classList.remove('shake'); }, 400); }
+    } else if (mode === 'new' || mode === 'change') { ui.pinFirst = p; setTimeout(() => pinModal('new2', '같은 숫자를 한 번 더 눌러 주세요.'), 150); }
+    else if (mode === 'new2') {
+      if (p === ui.pinFirst) { state.pin = p; save(); closeModal(); toast('PIN을 저장했어요.'); if (!ui.parent) { ui.parent = true; ui.ptab = 'report'; ui.weekStart = null; } render(); }
+      else setTimeout(() => pinModal('new', '두 번이 달랐어요. 다시 만들어 주세요.'), 150);
+    }
+  }
+
+  /* ---------- 이벤트 ---------- */
+  const A = {
+    close: closeModal,
+    tab(el) { ui.tab = el.dataset.tab; render(); },
+    games() { if (window.WQGames) window.WQGames.open(); },
+    reading() { if (window.WQReading) window.WQReading.open(); },
+    day(el) { ui.date = addDays(vacDate(), +el.dataset.d); ui.date = vacDate(); render(); },
+    'pick-date'(el) { ui.date = el.dataset.date; render(); },
+    seg(el) { ui.seg = el.dataset.v; render(); },
+    gseg(el) { ui.goalSeg = el.dataset.v; render(); },
+    toggle(el, e) { toggleItem(vacDate(), el.dataset.key, { cat: el.dataset.cat, xp: +el.dataset.xp }, { x: e.clientX, y: e.clientY }); },
+    'add-task': openAddTask,
+    chip(el) { el.classList.toggle('on'); },
+    catchip(el) { document.querySelectorAll('#cat-pick .chip').forEach(c => c.classList.remove('on')); el.classList.add('on'); },
+    xpchip(el) { document.querySelectorAll('#xp-pick .chip').forEach(c => c.classList.remove('on')); el.classList.add('on'); },
+    'save-task'() {
+      const name = val('f-name'); if (!name) { toast('할 일 이름을 적어 주세요.'); return; }
+      const days = pickedDays(); if (days && !days.length) { toast('요일을 하나 이상 골라 주세요.'); return; }
+      const x = $('#xp-pick .chip.on');
+      state.customTasks.push({ id: uid('c'), name: name, cat: pickedCat(), xp: x ? +x.dataset.x : 10, days: days });
+      save(); closeModal(); render(); toast('할 일을 만들었어요!');
+    },
+    'task-sw'(el) { const id = el.dataset.id; if (state.off[id]) delete state.off[id]; else state.off[id] = 1; save(); render(); },
+    'del-task'(el) { state.customTasks = state.customTasks.filter(t => t.id !== el.dataset.id); save(); render(); },
+    'add-block': openAddBlock,
+    'save-block'() {
+      const name = val('f-name'), s = val('f-s'), e = val('f-e'), days = pickedDays();
+      if (!name) { toast('무엇을 할지 적어 주세요.'); return; }
+      if (!s || !e || tm(e) <= tm(s)) { toast('끝나는 시간이 시작보다 늦어야 해요.'); return; }
+      if (days && !days.length) { toast('요일을 하나 이상 골라 주세요.'); return; }
+      state.planBlocks.push({ id: uid('p'), title: name, start: s, end: e, cat: pickedCat(), days: days });
+      save(); closeModal(); render();
+    },
+    blk(el) {
+      const date = vacDate();
+      if (el.dataset.kind === 'ac') {
+        const a = state.academy.find(x => x.id === el.dataset.id), key = 'ac_' + a.id, dn = isDone(date, key);
+        openModal('<h3>🏫 ' + esc(a.name) + '</h3><div class="num">' + a.start + ' – ' + a.end + '</div><div class="row"><button class="btn alt grow" data-act="close">닫기</button><button class="btn grow" data-act="blk-done" data-key="' + key + '" data-cat="' + (a.type === 'sport' ? 'sport' : 'study') + '" data-xp="15">' + (dn ? '체크 취소' : '다녀왔어요 (+15 XP)') + '</button></div>');
+      } else {
+        const b = state.planBlocks.find(x => x.id === el.dataset.id), key = 'pb_' + b.id, dn = isDone(date, key);
+        openModal('<h3>' + esc(b.title) + '</h3><div class="num">' + b.start + ' – ' + b.end + '</div><div class="small muted">반복: ' + daysLabel(b.days) + '</div><div class="row"><button class="btn alt grow" data-act="close">닫기</button><button class="btn danger grow" data-act="del-block" data-id="' + b.id + '">삭제</button></div><button class="btn block" data-act="blk-done" data-key="' + key + '" data-cat="' + b.cat + '" data-xp="5">' + (dn ? '체크 취소' : '계획대로 했어요 (+5 XP)') + '</button>');
+      }
+    },
+    'blk-done'(el, e) { closeModal(); toggleItem(vacDate(), el.dataset.key, { cat: el.dataset.cat, xp: +el.dataset.xp }, { x: e.clientX, y: e.clientY }); },
+    'del-block'(el) { state.planBlocks = state.planBlocks.filter(b => b.id !== el.dataset.id); save(); closeModal(); render(); },
+    'add-goal': openAddGoal,
+    idea(el) { $('#f-name').value = el.dataset.t; if ($('#f-n')) $('#f-n').value = el.dataset.n; },
+    'save-goal'() {
+      const name = val('f-name'); if (!name) { toast('이름을 적어 주세요.'); return; }
+      const n = ui.goalSeg === 'goal' ? clamp(parseInt(val('f-n'), 10) || 1, 1, 999) : 1;
+      state.goals.push({ id: uid('g'), type: ui.goalSeg, title: name, target: n, cur: 0, done: false });
+      save(); closeModal(); render();
+    },
+    'goal-step'(el) { goalStep(el.dataset.id, +el.dataset.d); },
+    'del-goal'(el) { confirmBox('삭제할까요?', '목록에서 지워요. 이미 받은 보상은 그대로예요.', 'del-goal-ok', 'data-id="' + el.dataset.id + '"', '삭제'); },
+    'del-goal-ok'(el) { state.goals = state.goals.filter(g => g.id !== el.dataset.id); save(); closeModal(); render(); },
+    'buy-ask'(el) { buyAsk(el.dataset.kind, el.dataset.id); },
+    buy(el) { buy(el.dataset.kind, el.dataset.id, +el.dataset.price); },
+    equip(el) { const k = el.dataset.kind; state.equip[k] = state.equip[k] === el.dataset.id ? null : el.dataset.id; save(); render(); },
+    skin(el) { const s = el.dataset.s; if (!skinOpen(s)) { toast('레벨 ' + C.skinLevels[s] + '이 되면 열려요!'); sfx('err'); return; } state.skin = s; save(); render(); },
+    sound() { state.settings.sound = !state.settings.sound; save(); render(); },
+    'edit-profile': openProfile,
+    'pf-av'(el) { ui.ob.av = +el.dataset.i; document.querySelectorAll('#pf-av button').forEach((b, i) => b.classList.toggle('on', i === ui.ob.av)); },
+    'save-profile'() { const n = val('ob-name'); if (!n) { toast('닉네임을 적어 주세요.'); return; } state.profile.name = n; state.profile.av = ui.ob.av; save(); closeModal(); render(); },
+    'ob-av'(el) { ui.ob.av = +el.dataset.i; render(); },
+    'ob-go'() { const n = val('ob-name'); if (!n) { toast('닉네임을 적어 주세요.'); return; } state.profile = { name: n, av: ui.ob.av, created: today() }; save(); render(); },
+    parent() { pinModal(state.pin ? 'enter' : 'new'); },
+    key(el) { pinKey(el.dataset.k); },
+    'p-exit'() { ui.parent = false; render(); },
+    ptab(el) { ui.ptab = el.dataset.v; render(); },
+    pweek(el) { ui.weekStart = addDays(ui.weekStart, +el.dataset.d); render(); },
+    'claim-ok'(el) { const c = state.claims.find(x => x.id === el.dataset.id); if (c) c.status = 'done'; save(); render(); },
+    'claim-no'(el) { const c = state.claims.find(x => x.id === el.dataset.id); if (c) { c.status = 'refund'; state.coins += c.price; } save(); render(); toast('코인을 돌려줬어요.'); },
+    'del-reward'(el) { state.rewards = state.rewards.filter(r => r.id !== el.dataset.id); save(); render(); },
+    'add-reward'() {
+      openModal('<h3>보상 추가하기</h3><div class="row"><div class="field" style="width:84px"><label for="f-i">그림</label><input class="in" id="f-i" maxlength="2" value="🎁" style="text-align:center;font-size:1.4rem"></div><div class="field grow"><label for="f-name">보상 이름</label><input class="in" id="f-name" maxlength="30" placeholder="예: 주말에 아이스크림"></div></div><div class="field"><label for="f-p">필요한 코인</label><input class="in" type="number" id="f-p" min="10" max="9999" step="10" value="200" inputmode="numeric"></div><div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="save-reward">추가</button></div>');
+    },
+    'save-reward'() { const n = val('f-name'); if (!n) { toast('보상 이름을 적어 주세요.'); return; } state.rewards.push({ id: uid('r'), icon: val('f-i') || '🎁', name: n, price: clamp(parseInt(val('f-p'), 10) || 100, 10, 9999) }); save(); closeModal(); render(); },
+    'del-ac'(el) { state.academy = state.academy.filter(a => a.id !== el.dataset.id); save(); render(); },
+    'add-ac'() {
+      openModal('<h3>학원 일정 추가</h3><div class="field"><label for="f-name">학원 이름</label><input class="in" id="f-name" maxlength="14"></div><div class="field"><label for="f-day">요일</label><select class="in" id="f-day">' + [1, 2, 3, 4, 5, 6, 0].map(w => '<option value="' + w + '">' + WD[w] + '요일</option>').join('') + '</select></div>' +
+        '<div class="row"><div class="field grow"><label for="f-s">시작</label><input class="in" type="time" id="f-s" value="16:00"></div><div class="field grow"><label for="f-e">끝</label><input class="in" type="time" id="f-e" value="17:00"></div></div>' +
+        '<div class="field"><label for="f-t">종류</label><select class="in" id="f-t"><option value="study">공부</option><option value="sport">운동</option></select></div>' +
+        '<div class="field"><label for="f-h">숙제</label><select class="in" id="f-h"><option value="1">있음 (그날 숙제하기 할 일 생성)</option><option value="0">없음</option></select></div>' +
+        '<div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="save-ac">추가</button></div>');
+    },
+    'save-ac'() {
+      const n = val('f-name'), s = val('f-s'), e = val('f-e'); if (!n) { toast('학원 이름을 적어 주세요.'); return; } if (!s || !e || tm(e) <= tm(s)) { toast('끝나는 시간이 시작보다 늦어야 해요.'); return; }
+      state.academy.push({ id: uid('a'), name: n, type: val('f-t'), day: +val('f-day'), start: s, end: e, hw: val('f-h') === '1' && val('f-t') === 'study' });
+      save(); closeModal(); render();
+    },
+    'reset-ac'() { confirmBox('처음 시간표로 되돌릴까요?', '지금 입력한 학원 일정이 처음 사진 속 시간표로 바뀌어요.', 'reset-ac-ok', '', '되돌리기'); },
+    'reset-ac-ok'() { state.academy = C.academy.map((a, i) => Object.assign({ id: 'a' + i }, a)); save(); closeModal(); render(); },
+    'edit-msg'() { openModal('<h3>부모님 한마디</h3><div class="field"><label for="f-msg">아이 첫 화면에 보여요</label><textarea class="in" id="f-msg" maxlength="60" rows="3">' + esc(state.message) + '</textarea></div><div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="save-msg">저장</button></div>'); },
+    'save-msg'() { state.message = val('f-msg'); save(); closeModal(); render(); },
+    'edit-vac'() { openModal('<h3>방학 기간</h3><div class="field"><label for="f-vs">시작일</label><input class="in" type="date" id="f-vs" value="' + state.vac.start + '"></div><div class="field"><label for="f-ve">종료일</label><input class="in" type="date" id="f-ve" value="' + state.vac.end + '"></div><div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="save-vac">저장</button></div>'); },
+    'save-vac'() { const s = val('f-vs'), e = val('f-ve'); if (!s || !e || e < s || diff(e, s) > 120) { toast('시작일과 종료일을 다시 확인해 주세요.'); return; } state.vac = { start: s, end: e }; ui.date = null; ui.weekStart = null; save(); closeModal(); render(); },
+    'test-mode'() { state.settings.test = !state.settings.test; save(); render(); },
+    'change-pin'() { pinModal('change'); },
+    backup() { const code = btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({}, state, { pin: null })))));
+      openModal('<h3>백업 코드</h3><div class="small muted">전체를 복사해서 메모 앱 등에 보관하세요. PIN은 포함되지 않아요.</div><textarea class="code" id="f-code" readonly>' + code + '</textarea><div class="row"><button class="btn alt grow" data-act="close">닫기</button><button class="btn grow" data-act="copy-code">복사하기</button></div>'); },
+    'copy-code'() { const t = $('#f-code'); t.select(); let ok = false; try { navigator.clipboard.writeText(t.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } } toast(ok ? '복사했어요!' : '직접 선택해서 복사해 주세요.'); },
+    restore() { openModal('<h3>백업 코드로 복원</h3><div class="small muted">지금 기록은 백업 내용으로 바뀌어요.</div><textarea class="code" id="f-code" placeholder="백업 코드를 붙여 넣으세요"></textarea><div class="row"><button class="btn alt grow" data-act="close">취소</button><button class="btn grow" data-act="do-restore">복원하기</button></div>'); },
+    'do-restore'() {
+      try { const o = JSON.parse(decodeURIComponent(escape(atob(val('f-code'))))); if (!o || typeof o !== 'object' || !o.done) throw new Error('x'); o.pin = state.pin; state = Object.assign(fresh(), o); save(); closeModal(); render(); toast('복원했어요!'); }
+      catch (e) { toast('백업 코드를 읽을 수 없어요. 전체를 붙여 넣었는지 확인해 주세요.'); }
+    },
+    'reset-ask'() { confirmBox('정말 모두 지울까요?', '모든 기록이 사라지고 되돌릴 수 없어요. 먼저 백업 코드를 보관해 두면 안전해요.', 'reset-ok', '', '모두 지우기'); },
+    'reset-ok'() { const pin = state.pin; state = fresh(); state.pin = pin; ui.date = null; ui.parent = false; ui.tab = 'home'; save(); closeModal(); render(); }
+  };
+
+  document.addEventListener('click', e => {
+    if (e.target.id === 'modal') { closeModal(); return; }
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const f = A[el.dataset.act];
+    if (f) f(el, e);
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'ob-name' && !state.profile) ui.ob.name = e.target.value; });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Enter' && e.target.id === 'ob-name' && !state.profile) A['ob-go']();
+  });
+
+  /* 게임·독서 노트 모듈이 쓰는 공용 도구 */
+  function setDone(date, key, meta, on, pos) {
+    if (isDone(date, key) === on) return true;
+    toggleItem(date, key, meta, pos);
+    return isDone(date, key) === on;
+  }
+  window.WQ = { C: C, esc: esc, ico: ico, st: () => state, save: save, render: render, toast: toast, sfx: sfx, confetti: confetti, today: today, vacDate: vacDate, canCheck: canCheck, setDone: setDone, mdLabel: mdLabel };
+
+  function start(d) {
+    load(d && d.state);
+    document.title = C.appName;
+    const t = today();
+    if (!state.profile) ui.ob.name = '';
+    ui.date = null;
+    render();
+  }
+  if (hot && hot.ready) hot.ready(start); else start({});
+})();
+
+</script>
+<script>
+/* 보상 게임: 올 클리어하면 하루 3판. 이상형 월드컵 1종, 퍼즐 3종, 아케이드 4종 */
+(function () {
+  'use strict';
+  const W = window.WQ, C = W.C, SIX = C.id === 'g6', esc = W.esc;
+  const $ = s => document.querySelector(s);
+  const R = n => Math.floor(Math.random() * n);
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const FLOW = {"5":[{"n":5,"pairs":[[[2,2],[3,3]],[[3,2],[3,4]],[[2,4],[2,1]],[[3,1],[2,0]],[[1,0],[0,4]]]},{"n":5,"pairs":[[[2,0],[0,3]],[[0,4],[2,4]],[[3,4],[4,2]],[[4,1],[3,1]],[[3,2],[1,3]]]},{"n":5,"pairs":[[[2,4],[0,4]],[[0,3],[3,2]],[[2,2],[1,3]],[[2,3],[4,2]],[[4,1],[2,0]]]},{"n":5,"pairs":[[[3,3],[3,1]],[[3,2],[2,0]],[[1,0],[0,2]],[[0,3],[1,3]],[[2,3],[4,4]]]},{"n":5,"pairs":[[[4,4],[3,3]],[[4,3],[4,0]],[[3,0],[3,2]],[[2,2],[0,3]],[[0,2],[2,0]]]},{"n":5,"pairs":[[[2,4],[4,4]],[[4,3],[3,0]],[[2,0],[0,1]],[[0,2],[1,1]],[[2,1],[3,1]]]}],"6":[{"n":6,"pairs":[[[2,2],[2,0]],[[3,0],[4,2]],[[4,1],[5,3]],[[5,4],[3,4]],[[3,5],[0,1]],[[0,0],[2,3]]]},{"n":6,"pairs":[[[4,5],[5,3]],[[5,2],[4,1]],[[4,2],[3,5]],[[2,5],[2,3]],[[1,3],[1,0]],[[2,0],[2,2]]]},{"n":6,"pairs":[[[5,4],[5,2]],[[5,1],[3,1]],[[3,0],[2,2]],[[2,3],[3,5]],[[2,5],[1,4]],[[1,3],[1,5]]]},{"n":6,"pairs":[[[5,4],[2,2]],[[2,3],[1,4]],[[1,3],[0,1]],[[0,2],[1,5]],[[2,5],[3,3]],[[4,3],[5,5]]]},{"n":6,"pairs":[[[4,3],[5,1]],[[5,0],[4,1]],[[4,2],[3,5]],[[2,5],[0,5]],[[0,4],[2,4]],[[2,3],[1,1]]]},{"n":6,"pairs":[[[3,0],[2,0]],[[1,0],[1,1]],[[1,2],[0,4]],[[0,5],[5,3]],[[5,2],[4,3]],[[3,3],[4,4]]]}]};
+  const FLOW_COLORS = ['#ff4d6d', '#38bdf8', '#4ade80', '#facc15', '#c084fc', '#fb923c'];
+
+  /* ---------- 이용권 ---------- */
+  const gd = () => W.st().settings.test ? W.vacDate() : W.today();
+  function play() { const s = W.st(); s.play = s.play || {}; s.play.used = s.play.used || {}; s.play.best = s.play.best || {}; s.play.wc = s.play.wc || {}; return s.play; }
+  function tickets() { const d = gd(); return W.st().bonus[d] ? Math.max(0, 3 - (play().used[d] || 0)) : 0; }
+  function useTicket() { const p = play(), d = gd(); p.used[d] = (p.used[d] || 0) + 1; W.save(); }
+
+  /* ---------- 월드컵 주제 (학년별) ---------- */
+  const SUPER = ['✈️|하늘 날기', '👻|투명 인간', '⏱️|시간 멈추기', '🐠|물속 숨쉬기', '🧠|마음 읽기', '⚡|순간이동', '🐾|동물과 대화', '💪|괴력', '🔥|불 다루기', '❄️|얼음 다루기', '🌍|모든 언어 말하기', '🪄|변신술', '🍀|항상 행운', '📖|본 건 다 기억', '🏃|초고속 달리기', '🌈|상상이 현실로'];
+  const mk = a => a.map(s => { const p = s.split('|'); return { e: p[0], n: p[1] }; });
+  const WC = {
+    g4: [
+      { icon: '🍕', name: '간식 이상형', items: mk(['🍕|피자', '🍗|치킨', '🍦|아이스크림', '🍩|도넛', '🍟|감자튀김', '🍔|햄버거', '🍜|라면', '🍣|초밥', '🍫|초콜릿', '🥞|팬케이크', '🍓|딸기', '🍉|수박', '🧇|와플', '🌭|핫도그', '🍪|쿠키', '🍡|떡꼬치']) },
+      { icon: '🐼', name: '동물 이상형', items: mk(['🐶|강아지', '🐱|고양이', '🐰|토끼', '🐼|판다', '🦊|여우', '🐧|펭귄', '🦁|사자', '🐬|돌고래', '🐯|호랑이', '🐨|코알라', '🦄|유니콘', '🐹|햄스터', '🦦|수달', '🐻|곰', '🦒|기린', '🐘|코끼리']) },
+      { icon: '⛄', name: '방학에 하고 싶은 것', items: mk(['🛷|눈썰매', '⛸️|스케이트', '🎬|영화관', '🏊|수영장', '🧁|베이킹', '🎮|게임', '📚|서점 가기', '🏕️|캠핑', '✈️|여행', '🛍️|쇼핑', '🎤|노래방', '🧩|보드게임', '🎨|그림 그리기', '🚲|자전거', '⚽|축구', '♨️|찜질방']) },
+      { icon: '🦸', name: '갖고 싶은 초능력', items: mk(SUPER) }
+    ],
+    g6: [
+      { icon: '🍗', name: '간식·야식 이상형', items: mk(['🍗|치킨', '🍕|피자', '🌶️|떡볶이', '🍣|초밥', '🥩|삼겹살', '🍦|아이스크림', '🧋|버블티', '🍟|감자튀김', '🍔|햄버거', '🍫|초콜릿', '🍰|케이크', '🥟|만두', '🍙|삼각김밥', '🌮|타코', '🍩|도넛', '🍜|라면']) },
+      { icon: '🚀', name: '미래 직업', items: mk(['👨‍💻|개발자', '🎮|프로게이머', '🧑‍🍳|요리사', '👨‍🚀|우주비행사', '⚽|축구선수', '🎬|영화감독', '🧑‍⚕️|의사', '🧑‍🔬|과학자', '🎤|가수', '🎨|웹툰 작가', '🧑‍🏫|선생님', '🛩️|파일럿', '🏗️|건축가', '📹|유튜버', '🕵️|탐정', '🐾|수의사']) },
+      { icon: '🌏', name: '가고 싶은 여행지', items: mk(['🗽|뉴욕', '🗼|파리', '🏯|도쿄', '🏝️|하와이', '🏔️|스위스', '🎢|놀이공원', '🦘|호주', '🐧|남극', '🛶|베네치아', '🏜️|이집트', '🚀|우주정거장', '🌊|제주도', '🌌|핀란드 오로라', '🎡|런던', '🌋|아이슬란드', '🍕|로마']) },
+      { icon: '⚡', name: '갖고 싶은 능력', items: mk(SUPER) }
+    ]
+  }[C.id];
+
+  /* ---------- 화면 틀 ---------- */
+  let root = null, cur = null, inMenu = true, cleanups = [];
+  const GAMES = [
+    { id: 'wc', cat: '월드컵', name: '이상형 월드컵', icon: '🏆', desc: '16강부터 하나씩 골라 우승자를 가려요', rule: '두 개 중 더 좋은 쪽을 눌러요. 16강, 8강, 4강, 결승까지 가면 최종 우승이 정해져요.', run: runWorldcup },
+    { id: 'mem', cat: '퍼즐', name: '카드 짝 맞추기', icon: '🃏', desc: '같은 그림 짝을 찾아요', rule: '카드를 두 장씩 뒤집어 같은 그림을 찾아요. 적게 뒤집을수록 점수가 높아요.', run: runMemory },
+    { id: 'slide', cat: '퍼즐', name: '슬라이드 퍼즐', icon: '🔢', desc: '숫자를 순서대로 밀어요', rule: '빈칸 옆의 숫자를 눌러 밀어요. 1부터 순서대로 맞추면 성공이에요.', run: runSlide },
+    { id: 'flow', cat: '퍼즐', name: '같은 색 연결', icon: '🌈', desc: '같은 색 점을 선으로 이어요', rule: '같은 색 점을 손가락으로 끌어서 이어요. 선끼리 겹치면 안 되고, 모든 칸을 채워야 해요.', run: runFlow },
+    { id: 'brick', cat: '아케이드', name: '벽돌깨기', icon: '🧱', desc: '공을 튕겨 벽돌을 깨요', rule: '화면을 좌우로 끌어 막대를 움직여요(키보드는 ← →). 공을 떨어뜨리면 목숨이 줄어요. 첫 공은 화면을 눌러 출발해요.', run: runBrick },
+    { id: 'snake', cat: '아케이드', name: '뱀 게임', icon: '🐍', desc: '먹이를 먹고 길어져요', rule: '방향 버튼이나 화면 쓸기(키보드는 방향키)로 움직여요. 벽이나 자기 몸에 닿으면 끝나요.', run: runSnake },
+    { id: 'runner', cat: '아케이드', name: '장애물 점프', icon: '⛄', desc: '눈사람을 뛰어넘어요', rule: '화면을 누르면(스페이스바도 가능) 점프해요. 점점 빨라져요!', run: runRunner },
+    { id: 'mole', cat: '아케이드', name: '두더지 잡기', icon: '🐹', desc: '30초 동안 최대한 잡아요', rule: '튀어나온 두더지를 눌러요. ' + (SIX ? '폭탄(💣)을 누르면 점수가 깎여요.' : '반짝이는 별(⭐)은 3점이에요.'), run: runMole }
+  ];
+  const gameOf = id => GAMES.find(g => g.id === id);
+
+  function open() {
+    if (root) return;
+    root = document.createElement('div'); root.id = 'games'; root.className = 'gm';
+    document.body.appendChild(root);
+    root.addEventListener('click', onClick);
+    menu();
+  }
+  function close() { stop(); if (root) root.remove(); root = null; W.render(); }
+  function stop() { cleanups.forEach(f => { try { f(); } catch (e) { /* 정리 중 오류는 무시 */ } }); cleanups = []; cur = null; }
+  function shell(title, inner) {
+    root.innerHTML = '<div class="gm-in"><div class="gm-head"><button class="icon-btn" data-gact="back" aria-label="뒤로">' + W.ico('left') + '</button><h1>' + esc(title) + '</h1><span class="pill"><span>🎟️</span><span class="num">' + tickets() + '</span></span></div><div class="gm-body">' + inner + '</div></div>';
+  }
+  function menu() {
+    stop(); inMenu = true;
+    const t = tickets(), got = W.st().bonus[gd()], best = play().best;
+    let h = '<div class="card center"><b>' + (got ? '오늘 퀘스트 올 클리어! 이용권 ' + t + '장 남았어요' : '🔒 오늘 할 일을 모두 마치면 열려요') + '</b><div class="small muted">하루 3판 · 시작할 때 이용권 1장을 써요</div></div>';
+    ['월드컵', '퍼즐', '아케이드'].forEach(cat => {
+      h += '<div class="sec-title">' + cat + '</div><div class="gm-grid">' + GAMES.filter(g => g.cat === cat).map(g =>
+        '<button class="gm-card' + (t ? '' : ' off') + '" data-g="' + g.id + '"><span class="e">' + g.icon + '</span><b>' + g.name + '</b><span class="small">' + g.desc + '</span>' +
+        (best[g.id] ? '<span class="small num">최고 ' + esc(best[g.id].label) + '</span>' : '') + '</button>').join('') + '</div>';
+    });
+    shell('보상 게임', h);
+  }
+  function intro(g) {
+    inMenu = false; stop();
+    shell(g.name, '<div class="card gm-res"><div class="em">' + g.icon + '</div><div class="big">' + g.name + '</div><div>' + esc(g.rule) + '</div></div><button class="btn block" data-gact="start" data-g="' + g.id + '">시작하기 (이용권 1장)</button>');
+  }
+  function begin(g) {
+    if (tickets() < 1) { W.toast('이용권이 없어요.'); return; }
+    useTicket(); inMenu = false; stop();
+    shell(g.name, '<div class="gm-stage" id="stage"></div>');
+    let ended = false;
+    const ctx = {
+      box: $('#stage'), six: SIX, avatar: C.avatars[W.st().profile.av] || '🙂',
+      cleanup: f => cleanups.push(f),
+      on(t, ev, fn, o) { t.addEventListener(ev, fn, o); cleanups.push(() => t.removeEventListener(ev, fn, o)); },
+      every(fn, ms) { const id = setInterval(fn, ms); cleanups.push(() => clearInterval(id)); return id; },
+      later(fn, ms) { const id = setTimeout(fn, ms); cleanups.push(() => clearTimeout(id)); return id; },
+      frame(fn) { let id = 0, dead = false, last = performance.now(); const loop = t => { if (dead) return; const dt = Math.min(2.5, (t - last) / 16.67); last = t; fn(dt); if (!dead) id = requestAnimationFrame(loop); }; id = requestAnimationFrame(loop); cleanups.push(() => { dead = true; cancelAnimationFrame(id); }); },
+      finish(score, label, extra) { if (ended) return; ended = true; stop(); result(g, score, label, extra || {}); }
+    };
+    cur = g.run(ctx);
+  }
+  function result(g, score, label, extra) {
+    const p = play(), old = p.best[g.id], isBest = !old || score > old.score;
+    if (isBest) { p.best[g.id] = { score: score, label: label }; W.save(); }
+    W.sfx('clear'); if (isBest || extra.win) W.confetti();
+    inMenu = false;
+    shell(g.name, '<div class="card gm-res">' + (extra.html || '<div class="em">' + g.icon + '</div>') + '<div class="big">' + esc(label) + '</div><div>' + esc(extra.msg || (isBest ? '새 최고 기록이에요!' : '좋은 도전이었어요!')) + '</div></div>' +
+      '<div class="row"><button class="btn alt grow" data-gact="menu">게임 목록</button><button class="btn grow ' + (tickets() ? '' : 'off') + '" data-gact="again" data-g="' + g.id + '">다시 하기</button></div>');
+  }
+  function onClick(e) {
+    const gc = e.target.closest('[data-g]'), ac = e.target.closest('[data-gact]');
+    if (ac) {
+      const a = ac.dataset.gact;
+      if (a === 'back') { if (inMenu) close(); else menu(); }
+      else if (a === 'menu') menu();
+      else if (a === 'start') begin(gameOf(ac.dataset.g));
+      else if (a === 'again') { if (tickets() < 1) { W.toast('오늘 이용권을 다 썼어요. 내일 또 만나요!'); return; } intro(gameOf(ac.dataset.g)); }
+      return;
+    }
+    if (gc && inMenu && gc.classList.contains('gm-card')) {
+      if (tickets() < 1) { W.toast(W.st().bonus[gd()] ? '오늘 이용권을 다 썼어요. 내일 또 만나요!' : '오늘 할 일을 모두 마치면 열려요!'); W.sfx('err'); return; }
+      intro(gameOf(gc.dataset.g));
+    }
+  }
+  window.WQGames = { open: open };
+
+  /* ---------- 1. 이상형 월드컵 ---------- */
+  function runWorldcup(ctx) {
+    const box = ctx.box;
+    box.innerHTML = '<div class="sec-title" style="justify-content:center">주제를 골라요</div><div class="gm-grid">' + WC.map((t, i) => '<button class="gm-card" data-t="' + i + '"><span class="e">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>';
+    box.onclick = e => { const b = e.target.closest('[data-t]'); if (b) { box.onclick = null; go(WC[+b.dataset.t]); } };
+    function go(t) {
+      let round = shuffle(t.items), next = [], i = 0;
+      const card = (it, k) => '<button class="wc-pick" data-pick="' + k + '"><span class="e">' + it.e + '</span><b>' + esc(it.n) + '</b></button>';
+      function show() {
+        const a = round[i], b = round[i + 1], label = round.length === 2 ? '결승' : round.length + '강', per = round.length / 2;
+        box.innerHTML = '<div class="gm-info"><span>' + esc(t.name) + ' · ' + label + '</span><span class="num">' + (i / 2 + 1) + '/' + per + '</span></div><div class="bar wc-bar"><i style="width:' + Math.round(i / 2 / per * 100) + '%"></i></div>' +
+          '<div class="wc-vs">' + card(a, 0) + '<div class="wc-v">VS</div>' + card(b, 1) + '</div><div class="gm-hint">마음에 드는 쪽을 눌러요</div>';
+      }
+      box.onclick = e => {
+        const c = e.target.closest('[data-pick]'); if (!c) return;
+        W.sfx('check'); next.push(round[i + +c.dataset.pick]); i += 2;
+        if (i >= round.length) { round = next; next = []; i = 0; }
+        if (round.length === 1) { const w = round[0]; play().wc[t.name] = w.n; ctx.finish(1, '우승: ' + w.n, { win: true, html: '<div class="em">' + w.e + '</div>', msg: t.name + ' 월드컵 최종 우승!' }); return; }
+        show();
+      };
+      show();
+    }
+  }
+
+  /* ---------- 2. 카드 짝 맞추기 ---------- */
+  function runMemory(ctx) {
+    const pairs = SIX ? 10 : 8, pool = shuffle(['🐶', '🐱', '🦊', '🐼', '🐸', '🦄', '🐙', '🦋', '🍓', '🍕', '⚽', '🚀', '🎸', '🌈', '⛄', '🍩', '🐧', '🦁']).slice(0, pairs);
+    const cards = shuffle(pool.concat(pool)); let open = [], lock = false, matched = 0, moves = 0; const t0 = Date.now();
+    ctx.box.innerHTML = '<div class="gm-info"><span>뒤집은 횟수 <b class="num" id="mv">0</b></span><span>' + pairs + '쌍</span></div><div class="mem-grid" style="grid-template-columns:repeat(4,1fr)">' + cards.map((c, i) => '<button class="mem" data-i="' + i + '" aria-label="카드">' + c + '</button>').join('') + '</div>';
+    ctx.on(ctx.box, 'click', e => {
+      const b = e.target.closest('.mem'); if (!b || lock || b.classList.contains('up') || b.classList.contains('ok')) return;
+      b.classList.add('up'); open.push(b); W.sfx('check');
+      if (open.length < 2) return;
+      moves++; $('#mv').textContent = moves;
+      const [x, y] = open;
+      if (cards[+x.dataset.i] === cards[+y.dataset.i]) {
+        x.classList.add('ok'); y.classList.add('ok'); open = []; matched++;
+        if (matched === pairs) { const sec = Math.round((Date.now() - t0) / 1000); ctx.later(() => ctx.finish(Math.max(10, 1000 - moves * 30 - sec * 2), moves + '번 · ' + sec + '초', { win: true, msg: '모든 짝을 찾았어요!' }), 500); }
+      } else { lock = true; ctx.later(() => { x.classList.remove('up'); y.classList.remove('up'); open = []; lock = false; }, 750); }
+    });
+  }
+
+  /* ---------- 3. 슬라이드 퍼즐 ---------- */
+  function runSlide(ctx) {
+    const n = SIX ? 4 : 3, N = n * n; let t = []; for (let i = 1; i < N; i++) t.push(i); t.push(0);
+    let blank = N - 1, prev = -1;
+    for (let k = 0; k < (SIX ? 220 : 90); k++) {
+      const r = Math.floor(blank / n), c = blank % n, opts = [];
+      if (r > 0) opts.push(blank - n); if (r < n - 1) opts.push(blank + n); if (c > 0) opts.push(blank - 1); if (c < n - 1) opts.push(blank + 1);
+      const o = opts.filter(x => x !== prev), pick = o[R(o.length)];
+      t[blank] = t[pick]; t[pick] = 0; prev = blank; blank = pick;
+    }
+    let moves = 0;
+    const draw = () => { ctx.box.innerHTML = '<div class="gm-info"><span>움직인 횟수 <b class="num">' + moves + '</b></span><span>1부터 순서대로!</span></div><div class="sl-grid" style="grid-template-columns:repeat(' + n + ',1fr)">' + t.map((v, i) => '<button class="sl ' + (v ? (v === i + 1 ? 'ok' : '') : 'blank') + '" data-i="' + i + '">' + (v || '') + '</button>').join('') + '</div>'; };
+    draw();
+    ctx.on(ctx.box, 'click', e => {
+      const b = e.target.closest('.sl'); if (!b) return; const i = +b.dataset.i;
+      const near = (Math.abs(i - blank) === n) || (Math.abs(i - blank) === 1 && Math.floor(i / n) === Math.floor(blank / n));
+      if (!near) return;
+      t[blank] = t[i]; t[i] = 0; blank = i; moves++; W.sfx('check'); draw();
+      if (t.every((v, k) => v === (k === N - 1 ? 0 : k + 1))) ctx.later(() => ctx.finish(Math.max(10, 3000 - moves * 15), moves + '번 만에 완성', { win: true, msg: '퍼즐 완성!' }), 400);
+    });
+  }
+
+  /* ---------- 4. 같은 색 연결 ---------- */
+  function runFlow(ctx) {
+    const lv = shuffle(FLOW[SIX ? '6' : '5'])[0], n = lv.n, k = lv.pairs.length;
+    const endAt = {}; lv.pairs.forEach((p, c) => { endAt[p[0] + ''] = c; endAt[p[1] + ''] = c; });
+    const paths = lv.pairs.map(() => []); let active = -1;
+    ctx.box.innerHTML = '<div class="gm-info"><span>연결 <b class="num" id="fc">0/' + k + '</b></span><span>모든 칸을 채워요</span></div><div class="fl-grid" id="fl" style="grid-template-columns:repeat(' + n + ',1fr)">' + Array.from({ length: n * n }, (_, i) => '<div class="fl" data-r="' + Math.floor(i / n) + '" data-c="' + (i % n) + '"></div>').join('') + '</div>';
+    const grid = $('#fl'), cells = Array.from(grid.children), cell = (r, c) => cells[r * n + c];
+    const ownerOf = (r, c) => { for (let i = 0; i < k; i++) { const x = paths[i].findIndex(p => p[0] === r && p[1] === c); if (x >= 0) return { i: i, x: x }; } return null; };
+    function paint() {
+      cells.forEach(e => { e.className = 'fl'; e.style.removeProperty('--fc'); e.innerHTML = ''; });
+      let filled = 0, linked = 0;
+      paths.forEach((p, i) => { p.forEach(q => { const e = cell(q[0], q[1]); e.classList.add('on'); e.style.setProperty('--fc', FLOW_COLORS[i]); filled++; }); const lc = p[p.length - 1]; if (p.length > 1 && endAt[lc + ''] === i && (lc + '') !== (p[0] + '')) linked++; });
+      lv.pairs.forEach((pr, i) => pr.forEach(q => { const e = cell(q[0], q[1]); e.style.setProperty('--fc', FLOW_COLORS[i]); e.innerHTML = '<i></i>'; }));
+      $('#fc').textContent = linked + '/' + k;
+      if (linked === k && filled === n * n) ctx.later(() => ctx.finish(Math.max(50, 1000 - moves * 5), '연결 성공!', { win: true, msg: '모든 점을 이었어요!' }), 350);
+    }
+    let moves = 0;
+    const at = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const c = el && el.closest && el.closest('.fl'); return c && grid.contains(c) ? [+c.dataset.r, +c.dataset.c] : null; };
+    ctx.on(grid, 'pointerdown', e => {
+      const p = at(e); if (!p) return; e.preventDefault();
+      const ec = endAt[p + ''];
+      if (ec != null) { paths[ec] = [p]; active = ec; }
+      else { const o = ownerOf(p[0], p[1]); if (o) { paths[o.i] = paths[o.i].slice(0, o.x + 1); active = o.i; } }
+      if (active >= 0) { try { grid.setPointerCapture(e.pointerId); } catch (x) { /* 캡처 실패는 무시 */ } moves++; W.sfx('check'); paint(); }
+    });
+    ctx.on(grid, 'pointermove', e => {
+      if (active < 0) return; const p = at(e); if (!p) return;
+      const path = paths[active], last = path[path.length - 1];
+      if (p[0] === last[0] && p[1] === last[1]) return;
+      if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) !== 1) return;
+      const idx = path.findIndex(q => q[0] === p[0] && q[1] === p[1]);
+      if (idx >= 0) { paths[active] = path.slice(0, idx + 1); paint(); return; }
+      const lastEc = endAt[last + ''];
+      if (path.length > 1 && lastEc === active) return;
+      const ec = endAt[p + ''];
+      if (ec != null && ec !== active) return;
+      const o = ownerOf(p[0], p[1]);
+      if (o && o.i !== active) paths[o.i] = paths[o.i].slice(0, o.x);
+      path.push(p); paint();
+    });
+    const up = () => { active = -1; };
+    ctx.on(grid, 'pointerup', up); ctx.on(grid, 'pointercancel', up);
+    paint();
+  }
+
+  /* ---------- 5. 벽돌깨기 ---------- */
+  function runBrick(ctx) {
+    ctx.box.innerHTML = '<div class="gm-info"><span>점수 <b class="num" id="sc">0</b></span><span id="lv">목숨 ❤️❤️❤️</span></div><canvas class="gm-cv" width="360" height="480"></canvas><div class="gm-hint">화면을 좌우로 끌어 막대를 움직여요 · 눌러서 출발</div>';
+    const cv = ctx.box.querySelector('canvas'), g = cv.getContext('2d');
+    const cols = 7, rows = SIX ? 6 : 5, bw = 44, bh = 16, gp = 5, ox = (360 - (cols * (bw + gp) - gp)) / 2, oy = 54;
+    const colors = [css('--accent'), css('--accent2'), '#ffd23f', '#4ade80', '#38bdf8', '#fb923c'];
+    const bricks = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) bricks.push({ x: ox + c * (bw + gp), y: oy + r * (bh + gp), a: true, col: colors[r % colors.length] });
+    const pad = { x: 150, y: 452, w: SIX ? 64 : 84, h: 10 }, base = SIX ? 4.4 : 3.6;
+    let lives = 3, score = 0, launched = false, sp = base;
+    const ball = { x: 180, y: 440, vx: 0, vy: 0, r: 6 };
+    const reset = () => { launched = false; sp = Math.max(sp * .95, base); };
+    const move = x => { const r = cv.getBoundingClientRect(); pad.x = Math.max(0, Math.min(360 - pad.w, (x - r.left) * 360 / r.width - pad.w / 2)); };
+    const launch = () => { if (launched) return; launched = true; const a = (Math.random() * .8 - .4); ball.vx = sp * Math.sin(a) * 1.2; ball.vy = -sp * Math.cos(a); };
+    ctx.on(cv, 'pointermove', e => move(e.clientX));
+    ctx.on(cv, 'pointerdown', e => { move(e.clientX); launch(); });
+    const keys = {}; ctx.on(document, 'keydown', e => { keys[e.key] = 1; if (e.key === ' ') { launch(); e.preventDefault(); } }); ctx.on(document, 'keyup', e => { keys[e.key] = 0; });
+    ctx.frame(dt => {
+      if (keys.ArrowLeft) pad.x = Math.max(0, pad.x - 6 * dt); if (keys.ArrowRight) pad.x = Math.min(360 - pad.w, pad.x + 6 * dt);
+      if (!launched) { ball.x = pad.x + pad.w / 2; ball.y = pad.y - ball.r - 1; }
+      else {
+        ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+        if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); } if (ball.x > 360 - ball.r) { ball.x = 360 - ball.r; ball.vx = -Math.abs(ball.vx); }
+        if (ball.y < ball.r) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+        if (ball.vy > 0 && ball.y + ball.r >= pad.y && ball.y + ball.r <= pad.y + pad.h + 8 && ball.x >= pad.x - 4 && ball.x <= pad.x + pad.w + 4) {
+          const off = (ball.x - (pad.x + pad.w / 2)) / (pad.w / 2); ball.vx = off * sp * 1.1; ball.vy = -Math.sqrt(Math.max(sp * sp - ball.vx * ball.vx, 4)); W.sfx('check');
+        }
+        for (const b of bricks) {
+          if (!b.a) continue;
+          if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + bw && ball.y + ball.r > b.y && ball.y - ball.r < b.y + bh) {
+            b.a = false; score++; sp = Math.min(sp * 1.012, base * 1.7); const d = Math.hypot(ball.vx, ball.vy) || 1; ball.vx *= sp / d; ball.vy *= sp / d;
+            const ox2 = Math.min(ball.x + ball.r - b.x, b.x + bw - (ball.x - ball.r)), oy2 = Math.min(ball.y + ball.r - b.y, b.y + bh - (ball.y - ball.r));
+            if (ox2 < oy2) ball.vx = -ball.vx; else ball.vy = -ball.vy;
+            $('#sc').textContent = score; W.sfx('check'); break;
+          }
+        }
+        if (ball.y > 490) { lives--; $('#lv').textContent = '목숨 ' + '❤️'.repeat(lives); W.sfx('err'); if (lives <= 0) { ctx.finish(score, score + '개 깼어요', {}); return; } reset(); }
+        if (score === bricks.length) { ctx.finish(score + 20, '벽돌 전부 깼어요!', { win: true }); return; }
+      }
+      g.fillStyle = '#0b0d22'; g.fillRect(0, 0, 360, 480);
+      bricks.forEach(b => { if (!b.a) return; g.fillStyle = b.col; g.fillRect(b.x, b.y, bw, bh); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(b.x, b.y, bw, 4); });
+      g.fillStyle = css('--accent'); g.fillRect(pad.x, pad.y, pad.w, pad.h);
+      g.beginPath(); g.arc(ball.x, ball.y, ball.r, 0, 7); g.fillStyle = '#fff'; g.fill();
+    });
+  }
+
+  /* ---------- 6. 뱀 게임 ---------- */
+  function runSnake(ctx) {
+    const N = 15, S = 22;
+    ctx.box.innerHTML = '<div class="gm-info"><span>먹이 <b class="num" id="sc">0</b>개</span><span>방향 버튼이나 쓸기</span></div><canvas class="gm-cv" width="' + N * S + '" height="' + N * S + '"></canvas><div class="dpad"><button class="u" data-d="u" aria-label="위">▲</button><button class="l" data-d="l" aria-label="왼쪽">◀</button><button class="d" data-d="d" aria-label="아래">▼</button><button class="r" data-d="r" aria-label="오른쪽">▶</button></div>';
+    const cv = ctx.box.querySelector('canvas'), g = cv.getContext('2d');
+    const V = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+    let snake = [[7, 8], [6, 8], [5, 8]], dir = 'r', queue = [], food = null, score = 0, speed = SIX ? 115 : 150, dead = false;
+    const place = () => { do { food = [R(N), R(N)]; } while (snake.some(s => s[0] === food[0] && s[1] === food[1])); };
+    place();
+    const turn = d => { const last = queue.length ? queue[queue.length - 1] : dir; const opp = { u: 'd', d: 'u', l: 'r', r: 'l' }; if (d !== last && d !== opp[last] && queue.length < 3) queue.push(d); };
+    ctx.on(ctx.box, 'click', e => { const b = e.target.closest('[data-d]'); if (b) turn(b.dataset.d); });
+    const km = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r' };
+    ctx.on(document, 'keydown', e => { if (km[e.key]) { turn(km[e.key]); e.preventDefault(); } });
+    let sx = 0, sy = 0;
+    ctx.on(cv, 'pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+    ctx.on(cv, 'pointerup', e => { const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u')); });
+    function draw() {
+      g.fillStyle = '#0b0d22'; g.fillRect(0, 0, N * S, N * S);
+      g.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if ((i + j) % 2) g.fillRect(i * S, j * S, S, S);
+      g.font = (S - 2) + 'px serif'; g.textBaseline = 'top'; g.fillText('🍎', food[0] * S, food[1] * S + 1);
+      snake.forEach((s, i) => { g.fillStyle = i ? css('--accent') : '#fff'; g.fillRect(s[0] * S + 1, s[1] * S + 1, S - 2, S - 2); });
+    }
+    function tick() {
+      if (dead) return;
+      if (queue.length) dir = queue.shift();
+      const h = [snake[0][0] + V[dir][0], snake[0][1] + V[dir][1]];
+      const eat = h[0] === food[0] && h[1] === food[1];
+      const body = eat ? snake : snake.slice(0, -1);
+      if (h[0] < 0 || h[1] < 0 || h[0] >= N || h[1] >= N || body.some(s => s[0] === h[0] && s[1] === h[1])) { dead = true; W.sfx('err'); ctx.finish(score, score + '개 먹었어요', {}); return; }
+      snake.unshift(h);
+      if (eat) { score++; $('#sc').textContent = score; speed = Math.max(70, speed - 3); W.sfx('check'); place(); } else snake.pop();
+      draw(); ctx.later(tick, speed);
+    }
+    draw(); ctx.later(tick, 600);
+  }
+
+  /* ---------- 7. 장애물 점프 ---------- */
+  function runRunner(ctx) {
+    ctx.box.innerHTML = '<div class="gm-info"><span>점수 <b class="num" id="sc">0</b></span><span>누르면 점프!</span></div><canvas class="gm-cv" width="360" height="220"></canvas><div class="gm-hint">화면을 누르거나 스페이스바</div>';
+    const cv = ctx.box.querySelector('canvas'), g = cv.getContext('2d'), GY = 180;
+    const pl = { x: 48, y: GY, vy: 0, w: 28, h: 32 }; let obs = [], speed = SIX ? 6 : 4.8, dist = 0, nextGap = 60, started = false;
+    const jump = () => { if (pl.y >= GY) { pl.vy = -11.6; W.sfx('check'); } };
+    ctx.on(cv, 'pointerdown', e => { e.preventDefault(); jump(); });
+    ctx.on(document, 'keydown', e => { if (e.key === ' ' || e.key === 'ArrowUp') { jump(); e.preventDefault(); } });
+    const snow = Array.from({ length: 24 }, () => ({ x: Math.random() * 360, y: Math.random() * 180, s: 1 + Math.random() * 2 }));
+    ctx.frame(dt => {
+      dist += speed * dt; speed = Math.min(SIX ? 11 : 9, speed + .0016 * dt);
+      pl.vy += .62 * dt; pl.y += pl.vy * dt; if (pl.y > GY) { pl.y = GY; pl.vy = 0; }
+      nextGap -= speed * dt;
+      if (nextGap <= 0) { const h = 26 + R(SIX ? 26 : 18); obs.push({ x: 380, w: 20, h: h }); nextGap = 150 + R(130) + speed * 14; }
+      obs.forEach(o => { o.x -= speed * dt; }); obs = obs.filter(o => o.x > -40);
+      snow.forEach(s => { s.x -= s.s * dt; if (s.x < 0) s.x = 360; });
+      for (const o of obs) { if (pl.x + pl.w - 6 > o.x + 3 && pl.x + 6 < o.x + o.w - 3 && pl.y > GY - o.h + 6) { W.sfx('err'); ctx.finish(Math.floor(dist / 10), Math.floor(dist / 10) + '점', {}); return; } }
+      $('#sc').textContent = Math.floor(dist / 10);
+      g.fillStyle = '#0b0d22'; g.fillRect(0, 0, 360, 220);
+      g.fillStyle = 'rgba(255,255,255,.7)'; snow.forEach(s => g.fillRect(s.x, s.y, s.s, s.s));
+      g.fillStyle = '#dbe7ff'; g.fillRect(0, GY + 2, 360, 40);
+      g.font = '34px serif'; g.textBaseline = 'bottom'; g.fillText(ctx.avatar, pl.x - 4, pl.y + 4);
+      obs.forEach(o => { g.font = (o.h + 8) + 'px serif'; g.fillText('⛄', o.x - 6, GY + 6); });
+    });
+  }
+
+  /* ---------- 8. 두더지 잡기 ---------- */
+  function runMole(ctx) {
+    ctx.box.innerHTML = '<div class="gm-info"><span>점수 <b class="num" id="sc">0</b></span><span>남은 시간 <b class="num" id="tm">30</b></span></div><div class="mole-grid">' + Array.from({ length: 9 }, (_, i) => '<button class="hole" data-h="' + i + '" aria-label="구멍"><span></span></button>').join('') + '</div>';
+    const holes = Array.from(ctx.box.querySelectorAll('.hole')); const st = holes.map(() => null);
+    let score = 0, left = 30, over = false; const max = SIX ? 3 : 2;
+    const kinds = () => { const r = Math.random(); if (SIX) return r < .22 ? { e: '💣', p: -3 } : { e: '🐹', p: 1 }; return r < .12 ? { e: '⭐', p: 3 } : { e: '🐹', p: 1 }; };
+    function spawn() {
+      if (over) return; const act = st.filter(Boolean).length, free = st.map((s, i) => s ? -1 : i).filter(i => i >= 0);
+      if (act < max && free.length) {
+        const i = free[R(free.length)], k = kinds(), life = (SIX ? 700 : 1050) - (30 - left) * (SIX ? 8 : 6);
+        st[i] = { k: k }; holes[i].querySelector('span').textContent = k.e; holes[i].classList.add('up');
+        ctx.later(() => { if (st[i] && st[i].k === k) hide(i); }, Math.max(380, life) + R(250));
+      }
+      ctx.later(spawn, (SIX ? 380 : 560) + R(260));
+    }
+    function hide(i) { st[i] = null; holes[i].classList.remove('up', 'hit'); }
+    ctx.on(ctx.box, 'pointerdown', e => {
+      const h = e.target.closest('.hole'); if (!h || over) return; const i = +h.dataset.h, m = st[i]; if (!m) return;
+      score = Math.max(0, score + m.k.p); $('#sc').textContent = score; W.sfx(m.k.p > 0 ? 'check' : 'err');
+      st[i] = { k: null }; h.classList.add('hit'); ctx.later(() => hide(i), 160);
+    });
+    ctx.every(() => { left--; $('#tm').textContent = left; if (left <= 0) { over = true; ctx.finish(score, score + '점', {}); } }, 1000);
+    spawn();
+  }
+})();
+
+</script>
+<script>
+/* 독서 노트: 제목, 한 줄 느낌, 글 붙여 넣기(폰의 텍스트 스캔), 밑줄 긋기 */
+(function () {
+  'use strict';
+  const W = window.WQ, C = W.C, SIX = C.id === 'g6', esc = W.esc;
+  const $ = s => document.querySelector(s);
+  const MAXTEXT = 3000;
+  let root = null, view = 'list', ed = null, detailId = null, paint = null;
+
+  const entryDate = () => W.st().settings.test ? W.vacDate() : W.today();
+  const reads = () => { const s = W.st(); s.reads = s.reads || []; return s.reads; };
+  const words = t => t.match(/\S+/g) || [];
+
+  /* ---------- 틀 ---------- */
+  function open() {
+    if (root) return;
+    root = document.createElement('div'); root.id = 'reading'; root.className = 'gm';
+    document.body.appendChild(root);
+    root.addEventListener('click', onClick);
+    root.addEventListener('input', onInput);
+    root.addEventListener('pointerdown', onDown);
+    root.addEventListener('pointermove', onMove);
+    root.addEventListener('pointerup', onUp);
+    root.addEventListener('pointercancel', onUp);
+    view = 'list'; draw();
+  }
+  function close() { if (root) root.remove(); root = null; ed = null; paint = null; W.render(); }
+  function shell(title, inner, back) {
+    root.innerHTML = '<div class="gm-in"><div class="gm-head"><button class="icon-btn" data-r="' + (back || 'close') + '" aria-label="뒤로">' + W.ico('left') + '</button><h1>' + esc(title) + '</h1></div><div class="gm-body">' + inner + '</div></div>';
+  }
+  function draw() {
+    if (!root) return;
+    if (view === 'list') drawList(); else if (view === 'edit') drawEdit(); else drawDetail();
+  }
+
+  /* ---------- 목록 ---------- */
+  function drawList() {
+    const list = reads().slice().sort((a, b) => b.ts - a.ts), d = entryDate();
+    const todayN = list.filter(r => r.date === d).length;
+    let h = '<div class="card row"><span style="font-size:2rem">📖</span><div class="grow"><b>오늘 ' + todayN + '편 기록했어요</b><div class="small muted">' + (todayN ? '오늘의 독서 퀘스트 완료!' : '한 편만 써도 퀘스트가 완료돼요 (+15 XP)') + '</div></div></div>' +
+      '<button class="btn block" data-r="new">' + W.ico('plus') + ' 새 독서 기록 쓰기</button>';
+    if (!list.length) h += '<div class="card center muted">아직 기록이 없어요. 오늘 읽은 책이나 글을 적어 봐요!</div>';
+    let lastDate = '';
+    list.forEach(r => {
+      if (r.date !== lastDate) { lastDate = r.date; h += '<div class="sec-title">' + W.mdLabel(r.date) + '</div>'; }
+      h += '<button class="card rd-item" data-r="detail" data-id="' + r.id + '"><b>' + esc(r.title) + '</b><span class="small">' + esc(r.note) + '</span>' +
+        '<span class="small muted">' + (r.text ? '본문 ' + words(r.text).length + '단어' : '본문 없음') + (r.marks && r.marks.length ? ' · 밑줄 ' + r.marks.length + '단어' : '') + '</span></button>';
+    });
+    shell('독서 노트', h);
+  }
+
+  /* ---------- 작성 ---------- */
+  function newEntry() { return { id: null, title: '', note: '', text: '', marks: new Set(), mode: 'edit', tool: 'draw' }; }
+  const STARTS = SIX ? ['핵심은 ', '인상 깊은 점: ', '나라면 ', '새로 알게 된 건 '] : ['재미있었던 점은 ', '주인공은 ', '배운 점은 ', '나는 이 책이 '];
+  function drawEdit() {
+    let h = '<div class="card stack"><div class="field"><label for="rd-title">읽은 책·글 제목</label><input class="in" id="rd-title" maxlength="40" placeholder="' + (SIX ? '예: 데미안' : '예: 나는 비 오는 날이 좋아') + '" value="' + esc(ed.title) + '" autocomplete="off"></div>' +
+      '<div class="field"><label for="rd-note">한 줄 느낌·요약</label><textarea class="in" id="rd-note" rows="2" maxlength="100" placeholder="' + (SIX ? '한 줄로 요약하거나 생각을 적어요' : '읽고 느낀 점을 한 줄로 써요') + '">' + esc(ed.note) + '</textarea>' +
+      '<div class="row" style="flex-wrap:wrap;gap:6px">' + STARTS.map((s, i) => '<button type="button" class="chip" data-r="start" data-i="' + i + '">' + esc(s.trim()) + '</button>').join('') + '</div></div></div>';
+    h += '<div class="card stack"><b>책·지문 글 <span class="small muted">(선택)</span></b>' +
+      '<div class="small muted">책이나 프린트 글은 폰의 <b>텍스트 스캔</b>으로 넣을 수 있어요. 글을 적거나 붙여 넣는 칸을 길게 눌러요.</div>' +
+      '<details class="rd-help"><summary>텍스트 스캔 방법 보기</summary><div class="small"><b>아이폰·아이패드</b><br>글 입력칸을 길게 누르고 "텍스트 스캔"을 고른 뒤 책을 비춰요. 글이 보이면 "삽입"을 눌러요.<br><br><b>갤럭시·안드로이드</b><br>카메라나 Google 렌즈에서 글자를 선택해 복사한 뒤, 글 입력칸을 길게 눌러 "붙여넣기"를 해요. 기종마다 이름이 조금 달라요.</div></details>' +
+      '<div class="seg"><button data-r="mode" data-m="edit" class="' + (ed.mode === 'edit' ? 'on' : '') + '">글 쓰기·고치기</button><button data-r="mode" data-m="mark" class="' + (ed.mode === 'mark' ? 'on' : '') + '">밑줄 긋기</button></div>';
+    if (ed.mode === 'edit') h += '<textarea class="in" id="rd-text" rows="8" maxlength="' + MAXTEXT + '" placeholder="글을 직접 적거나 붙여 넣을 수 있어요">' + esc(ed.text) + '</textarea>';
+    else h += markUI(ed.text, ed.marks, ed.tool, true);
+    h += '</div><button class="btn block" data-r="save">저장하기 (+15 XP)</button>';
+    shell(ed.id ? '기록 고치기' : '새 독서 기록', h, 'back');
+  }
+  function markUI(text, marks, tool, tools) {
+    if (!words(text).length) return '<div class="card center muted">글이 없어요. "글 쓰기·고치기"에서 먼저 글을 넣어 주세요.</div>';
+    const tl = tools ? '<div class="row" style="flex-wrap:wrap;gap:6px">' + [['draw', '✏️ 밑줄'], ['erase', '🧽 지우개'], ['scroll', '✋ 스크롤']].map(t => '<button class="chip ' + (tool === t[0] ? 'on' : '') + '" data-r="tool" data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '<button class="chip" data-r="clearmarks">전체 지우기</button></div><div class="small muted">' + (tool === 'scroll' ? '단어를 톡 누르면 밑줄이 켜지고 꺼져요.' : '손가락으로 글자 위를 문지르세요.') + '</div>' : '';
+    return tl + '<div class="rd-box' + (tools ? ' tool-' + tool : '') + '" id="rd-words">' + wordsHtml(text, marks) + '</div>';
+  }
+  function wordsHtml(text, marks) {
+    const re = /\S+/g; let m, last = 0, i = 0, h = '';
+    while ((m = re.exec(text))) { h += esc(text.slice(last, m.index)) + '<span class="rd-w' + (marks.has(i) ? ' m' : '') + '" data-i="' + i + '">' + esc(m[0]) + '</span>'; last = m.index + m[0].length; i++; }
+    return h + esc(text.slice(last));
+  }
+  function phrases(text, marks) {
+    const ws = words(text), out = []; let cur = [];
+    ws.forEach((w, i) => { if (marks.has(i)) cur.push(w); else if (cur.length) { out.push(cur.join(' ')); cur = []; } });
+    if (cur.length) out.push(cur.join(' '));
+    return out;
+  }
+
+  /* ---------- 상세 ---------- */
+  function drawDetail() {
+    const r = reads().find(x => x.id === detailId); if (!r) { view = 'list'; draw(); return; }
+    const marks = new Set(r.marks || []), ph = phrases(r.text || '', marks);
+    let h = '<div class="card stack"><div class="small muted">' + W.mdLabel(r.date) + '</div><h2 style="font-family:var(--f-disp);font-size:1.4rem;line-height:1.25">' + esc(r.title) + '</h2><div>💭 ' + esc(r.note) + '</div></div>';
+    if (r.text) h += '<div class="card stack"><b>본문</b>' + markUI(r.text, marks, 'scroll', false) + '</div>';
+    if (ph.length) h += '<div class="card stack"><b>✏️ 밑줄 친 부분</b>' + ph.map(p => '<div class="rd-quote">' + esc(p) + '</div>').join('') + '</div>';
+    h += '<div class="row"><button class="btn alt grow" data-r="edit" data-id="' + r.id + '">고치기</button><button class="btn danger grow" data-r="del-ask" data-id="' + r.id + '">삭제</button></div>';
+    shell('독서 기록', h, 'back');
+  }
+
+  /* ---------- 이벤트 ---------- */
+  function syncFields() {
+    if (!ed) return;
+    const t = $('#rd-title'), n = $('#rd-note'), x = $('#rd-text');
+    if (t) ed.title = t.value; if (n) ed.note = n.value; if (x) ed.text = x.value;
+  }
+  function onInput(e) {
+    if (e.target.id === 'rd-title' || e.target.id === 'rd-note' || e.target.id === 'rd-text') syncFields();
+  }
+  function onClick(e) {
+    const b = e.target.closest('[data-r]'); if (!b) return;
+    const a = b.dataset.r;
+    if (a === 'close') close();
+    else if (a === 'back') { syncFields(); view = detailId && view === 'edit' && ed && ed.id ? 'detail' : 'list'; ed = null; draw(); }
+    else if (a === 'new') { ed = newEntry(); view = 'edit'; detailId = null; draw(); }
+    else if (a === 'detail') { detailId = b.dataset.id; view = 'detail'; draw(); }
+    else if (a === 'edit') { const r = reads().find(x => x.id === b.dataset.id); ed = { id: r.id, title: r.title, note: r.note, text: r.text || '', marks: new Set(r.marks || []), mode: 'edit', tool: 'draw' }; view = 'edit'; draw(); }
+    else if (a === 'start') { syncFields(); ed.note = (ed.note ? ed.note + ' ' : '') + STARTS[+b.dataset.i]; draw(); const n = $('#rd-note'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }
+    else if (a === 'mode') {
+      syncFields(); const m = b.dataset.m;
+      if (m === 'mark') { const c = words(ed.text).length; if (ed.wc != null && ed.wc !== c && ed.marks.size) { ed.marks = new Set(); W.toast('글이 바뀌어서 밑줄을 지웠어요.'); } ed.wc = c; }
+      ed.mode = m; draw();
+    }
+    else if (a === 'tool') { ed.tool = b.dataset.t; draw(); }
+    else if (a === 'clearmarks') { ed.marks = new Set(); draw(); }
+    else if (a === 'save') save();
+    else if (a === 'del-ask') {
+      root.insertAdjacentHTML('beforeend', '<div class="rd-confirm" id="rd-conf"><div class="card stack"><b>이 기록을 지울까요?</b><div class="small muted">지우면 되돌릴 수 없어요.</div><div class="row"><button class="btn alt grow" data-r="del-no">취소</button><button class="btn danger grow" data-r="del-ok" data-id="' + b.dataset.id + '">지우기</button></div></div></div>');
+    }
+    else if (a === 'del-no') { const c = $('#rd-conf'); if (c) c.remove(); }
+    else if (a === 'del-ok') {
+      const s = W.st(), r = reads().find(x => x.id === b.dataset.id); if (!r) return;
+      s.reads = reads().filter(x => x.id !== r.id);
+      if (!reads().some(x => x.date === r.date)) W.setDone(r.date, 'rdlog', { cat: 'study', xp: 15 }, false);
+      W.save(); view = 'list'; draw();
+    }
+  }
+  function save() {
+    syncFields();
+    const title = ed.title.trim(), note = ed.note.trim();
+    if (!title) { W.toast('책이나 글 제목을 적어 주세요.'); return; }
+    if (!note) { W.toast('한 줄 느낌이나 요약을 적어 주세요.'); return; }
+    const marks = Array.from(ed.marks).sort((a, b) => a - b), text = ed.text.trim();
+    const wc = words(text).length, ok = marks.filter(i => i < wc);
+    if (ed.id) {
+      const r = reads().find(x => x.id === ed.id); Object.assign(r, { title: title, note: note, text: text, marks: ok });
+      W.save(); W.toast('고쳤어요!'); detailId = r.id; view = 'detail'; ed = null; draw(); return;
+    }
+    const date = entryDate(), r = { id: 'rd' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), date: date, title: title, note: note, text: text, marks: ok, ts: Date.now() };
+    reads().push(r); W.save();
+    const first = reads().filter(x => x.date === date).length === 1;
+    if (first) W.setDone(date, 'rdlog', { cat: 'study', xp: 15 }, true);
+    W.toast(first ? '📖 독서 퀘스트 완료!' : '기록했어요!');
+    detailId = r.id; view = 'detail'; ed = null; draw();
+  }
+
+  /* ---------- 밑줄 칠하기 ---------- */
+  function wordAt(x, y) { const el = document.elementFromPoint(x, y); return el && el.classList && el.classList.contains('rd-w') ? el : null; }
+  function apply(el, on) { const i = +el.dataset.i; if (on) ed.marks.add(i); else ed.marks.delete(i); el.classList.toggle('m', on); }
+  function onDown(e) {
+    const box = e.target.closest('#rd-words'); if (!box || !ed || ed.mode !== 'mark') return;
+    const w = e.target.closest('.rd-w');
+    if (ed.tool === 'scroll') { paint = { tap: w, x: e.clientX, y: e.clientY, moved: false, scroll: true }; return; }
+    e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ }
+    paint = { on: ed.tool === 'draw' }; if (w) apply(w, paint.on);
+  }
+  function onMove(e) {
+    if (!paint) return;
+    if (paint.scroll) { if (Math.abs(e.clientX - paint.x) + Math.abs(e.clientY - paint.y) > 8) paint.moved = true; return; }
+    const w = wordAt(e.clientX, e.clientY); if (w) apply(w, paint.on);
+  }
+  function onUp() {
+    if (paint && paint.scroll && !paint.moved && paint.tap && ed) apply(paint.tap, !ed.marks.has(+paint.tap.dataset.i));
+    paint = null;
+  }
+  window.WQReading = { open: open };
+})();
+
+</script>
+</body>
+</html>
